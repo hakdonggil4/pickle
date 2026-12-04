@@ -69,9 +69,13 @@ const RULE = {
     set: { dk: 'D', nb: 'N' },
     how: '깊은 드라이브로 나를 뒤에 묶어 두고 그 사이에 먼저 네트를 차지해요.',
   },
-  L: { set: { lw: 'W', qh: 'Q' }, how: '긴 패들은 몸쪽 공에 늦어서, 몸쪽 손싸움과 발밑 공으로 파고들어요.' },
-  W: { set: { lw: 'L' }, how: '넓은 패들은 멀리 닿기 어려워서, 넓은 각도로 빼고 로브를 올려요.' },
+  L: {
+    set: { lw: 'W', qh: 'Q' },
+    how: '내 긴 패들이 몸쪽 공에 늦는 걸 알고, 몸쪽 손싸움과 발밑 공으로 파고들어요.',
+  },
+  W: { set: { lw: 'L' }, how: '내 넓은 패들이 멀리 닿기 어려운 걸 알고, 넓은 각도로 빼고 로브를 올려요.' },
 };
+const topic = (w) => w + ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? '은' : '는');
 function enemyOf(L, P) {
   const order = ['dk', 'qh', 'nb', 'lw', 'sf'];
   const ranked = order
@@ -210,17 +214,17 @@ export function showResult(preview) {
   };
   const pDK = partnerOf(L);
   const partnerLine = [
-    pDK.dk === 'D'
-      ? '내가 끝까지 버티며 기회를 만들면, 파트너가 드라이브로 끝내 줘요.'
-      : '내가 세게 끝내러 갈 때, 파트너는 끝까지 버티며 랠리를 이어 줘요.',
+    `${topic(ANIMAL[partKey][0])} ${part.good[0]}.`,
+    pDK.dk === 'K'
+      ? '내가 세게 끝내러 갈 때 끝까지 받아서 랠리를 이어 줘요.'
+      : '내가 버티며 만든 기회를 드라이브로 끝내 줘요.',
     pDK.qh === 'Q'
-      ? '네트 앞 손싸움은 반응속도가 빠른 파트너가 맞받아 줘요.'
-      : '내가 빠르게 맞받는 사이, 파트너는 단단히 막아서 흐름을 안정시켜 줘요.',
-    pDK.lw === 'L'
-      ? '손싸움은 내가, 머리 위 로브와 높은 공은 긴 패들의 파트너가 맡아요.'
-      : '높은 공과 로브는 내가, 빠른 손싸움은 넓은 패들의 파트너가 맡아요.',
-    L.nb === 'N' ? '둘 다 네트로 붙어서 앞을 함께 지켜요.' : '둘 다 뒤에서 버티며 깊은 공으로 함께 밀어요.',
+      ? '네트 앞 빠른 손싸움은 대신 맞받아 줘요.'
+      : '내가 빠르게 맞받는 사이 단단히 막아 흐름을 잡아 줘요.',
+    pDK.lw === 'L' ? '머리 위 높은 공은 긴 패들로 맡아 줘요.' : '몸쪽 빠른 공은 넓은 패들로 받아 줘요.',
+    '그래서 같이 서면 든든해요.',
   ].join(' ');
+  const enemyLine = `${topic(ANIMAL[enKey][0])} ${en.used.map((x) => RULE[x.letter].how).join(' ')} 그래서 만나면 어려워요.`;
   const rs = $('#result');
   rs.innerHTML = `
     <div class="card glass hero rv">
@@ -261,7 +265,7 @@ export function showResult(preview) {
     <div class="card glass rv">
       <h4>피할 상대</h4>
       <div class="mate"><img src="assets/animals/${enKey}.webp" alt="${ANIMAL[enKey][0]}" onerror="this.style.visibility='hidden'"><div><div class="mcode">${showCode(enKey).replace('-', '<span class="dash">-</span>')}</div><div class="nick">${enemy.nick}<span class="sep">-</span><span class="an">${ANIMAL[enKey][0]}</span></div>${tags(enKey)}</div></div>
-      <p class="quote">${en.used.map((x) => RULE[x.letter].how).join(' ')}</p>
+      <p class="quote">${enemyLine}</p>
     </div>
     <div class="card glass rv"><h4>내 타구 지도</h4><div class="map">${courtMap()}</div></div>`;
   rs.hidden = false;
