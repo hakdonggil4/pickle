@@ -415,7 +415,7 @@ async function myFly(to, { h = 1, ms = 1100, via = null, y = 0.09 } = {}) {
 }
 
 const REPLY = {
-  pop: { say: '공이 떴어요 — 세게 내리쳐요!', h: 0.12, sp: 0.6 },
+  pop: { say: '공이 떴어요!', h: 0.12, sp: 0.6 },
   lob: { tag: '로브 수비', say: '로브를 쫓아가 겨우 넘겨요 — 공이 높아요', y: 1.7, h: 2.0, sp: 1.3 },
   jam: { tag: '겨우 막음', say: '몸쪽 공을 겨우 막았어요 — 공이 떠요', y: 1.4, h: 0.9, sp: 1.1 },
   drive: { tag: '리셋', say: '드라이브를 막아 낮게 떨궈요', y: 0.35, h: 0.6, sp: 1.1, low: true },
