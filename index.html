@@ -328,6 +328,8 @@ details[open] > :not(summary) { animation: rise .45s var(--spring); }
 #peek .grid button:hover { background: rgba(255,255,255,.16); }
 #peek .grid b { font-size: 13px; color: var(--accent); letter-spacing: .04em; }
 #peek .grid small { font-size: 11px; color: var(--text2); line-height: 1.25; text-align: center; }
+#peek .grid img { width: 100%; height: 44px; object-fit: contain; margin-bottom: 2px; } /* 그 유형 동물 */
+#peek .grid small.an { color: var(--text); font-weight: 700; }
 #rotate { position: fixed; inset: 0; display: none; place-items: center; background: #000; font-size: 20px; font-weight: 800; z-index: 9; }
 @media (orientation: landscape) and (max-height: 500px) { #rotate { display: grid; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .rv { opacity: 1; transform: none; } }
@@ -1604,7 +1606,7 @@ $('#again').onclick = () => location.reload();
 const peek = $('#peek');
 const GROUP_NAMES = ['D·H — 한 방 + 안정 운영', 'D·Q — 한 방 + 빠른 손', 'K·H — 버티기 + 안정 운영', 'K·Q — 버티기 + 빠른 손'];
 $('.grid', peek).innerHTML = Object.entries(TYPES).map(([c, t], i) => (i % 8 ? '' : `<h4>${GROUP_NAMES[i / 8]}</h4>`)
-  + `<button type="button" data-code="${c}"><b>${showCode(c)}</b><small>${t.nick}</small></button>`).join('');
+  + `<button type="button" data-code="${c}"><img src="pick_assets/animals/${c}.webp" alt="" loading="lazy"><b>${showCode(c)}</b><small>${t.nick}</small><small class="an">${ANIMAL[c][0]}</small></button>`).join('');
 $('.grid', peek).onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const c = b.dataset.code;
