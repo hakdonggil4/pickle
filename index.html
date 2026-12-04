@@ -248,7 +248,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .spinner { width: 44px; height: 44px; border-radius: 50%; background: conic-gradient(from 0deg, transparent, var(--accent)); -webkit-mask: radial-gradient(circle, transparent 55%, #000 57%); mask: radial-gradient(circle, transparent 55%, #000 57%); animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(1turn); } }
 .hero { text-align: center; position: relative; overflow: hidden; }
-.hero::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.16), transparent 60%); }
+.hero::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(260px circle at 50% 0%, rgba(255,255,255,.16), transparent 60%); }
 .hero .t { color: var(--text2); font-size: 14px; }
 .code { display: flex; justify-content: center; gap: 6px; margin: 6px 0 2px; perspective: 400px; }
 .code span.dash { color: var(--text3); text-shadow: none; }
@@ -1373,15 +1373,6 @@ function countUp(e, to, ms = 1000) {
   const step = (now) => { const k = Math.min(1, (now - t0) / ms); e.textContent = Math.round(to * easeOut(k)) + '%'; if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
-function tilt(card) { // 손가락 · 마우스 쪽으로 살짝 기울고 빛이 따라온다
-  if (REDUCE) return;
-  card.addEventListener('pointermove', (e) => {
-    const r = card.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-    card.style.transform = `perspective(900px) rotateX(${((.5 - py) * 6).toFixed(2)}deg) rotateY(${((px - .5) * 8).toFixed(2)}deg)`;
-    card.style.setProperty('--mx', px * 100 + '%'); card.style.setProperty('--my', py * 100 + '%');
-  });
-  card.addEventListener('pointerleave', () => { card.style.transform = ''; });
-}
 
 let RESULT;
 function showResult(preview) { // preview — F9 상자에서 고른 유형(모든 축 70%로 보여 준다)
@@ -1445,7 +1436,7 @@ function showResult(preview) { // preview — F9 상자에서 고른 유형(모�
     </div>
     <div class="disclaimer">재미로 보는 테스트예요 · 패들 정보는 2026년 12월 3일 기준이에요</div>`;
   rs.hidden = false; rs.scrollTop = 0; $('#actions').hidden = false;
-  reveal(rs); tilt($('.hero', rs));
+  reveal(rs);
   setTimeout(() => { $$('.duo i', rs).forEach((f) => { f.style.width = f.dataset.w + '%'; }); $$('[data-count]', rs).forEach((e, i) => setTimeout(() => countUp(e, +e.dataset.count), 500 + i * 80)); }, 60);
   const tabs = $('.tabs', rs);
   tabs.onclick = (e) => {
