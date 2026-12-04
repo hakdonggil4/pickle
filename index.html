@@ -608,10 +608,9 @@ function showZone(kind) { // 탭할 수 있는 곳 — 아웃라인 + 하이라�
   for (const [k, v] of Object.entries({ x, y, width, height })) zoneEl.setAttribute(k, v);
   zoneEl.setAttribute('class', kind === 'move' ? 'move' : ''); zoneEl.style.display = '';
 }
-function drawTraj(a, b, h, via) {
-  let d = '';
-  for (let i = 0; i <= 28; i++) { const p = arcPos(a, b, h, i / 28, via); d += `${i ? 'L' : 'M'}${p.x.toFixed(3)} ${(p.z - p.y * HK).toFixed(3)}`; }
-  trajEl.setAttribute('d', d); trajEl.style.display = '';
+function drawTraj(a, b) { // 미리보기는 치는 곳 → 떨어질 곳 곧은 점선(포물선은 높이 · 커브에 따라 튀어서 뺌)
+  const pt = (p) => `${p.x.toFixed(3)} ${(p.z - p.y * HK).toFixed(3)}`;
+  trajEl.setAttribute('d', `M${pt(a)}L${pt(b)}`); trajEl.style.display = '';
 }
 let markId = 0;
 function showMark(x, z, kind, pop = true) {
@@ -977,7 +976,7 @@ function stepHint() {
 function preview(p) { // 점선 = 고른 회전 · 지금 세기. 로브 · 와이드는 달려가서 칠 자리에서, ATP면 기둥 바깥으로
   const dec = DEC[cur], c = !!spin, atp = isATP(dec, aim, p), from = dec.scene ? runSpot(dec, p, atp).hit : B;
   const tags = classify(aim.x, aim.z, aim.body, dec, shotOf(p, c), oppPos()), f = flight(dec, aim, p, c, false, tags, atp, from);
-  drawTraj(from, { x: aim.x, y: f.y ?? .09, z: aim.z }, f.h, f.via); trajEl.classList.remove('over');
+  drawTraj(from, { x: aim.x, y: f.y ?? .09, z: aim.z }); trajEl.classList.remove('over');
 }
 function showPower() {
   const dec = DEC[cur], cl = !!aim && cutLock(dec), lock = !!aim && netLock(dec, aim, 1), tutor = cur < TUTOR && !!aim && spin != null;
