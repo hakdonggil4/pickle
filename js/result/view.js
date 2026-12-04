@@ -268,13 +268,13 @@ export function showResult(preview) {
         <div class="paddle" style="margin-top:8px"><div class="info">${img(p2)}<div><div class="name">${p2.n}</div><div class="spec">${spec(p2)}</div><p class="why">${p2.why}</p></div></div>${radar(p2.st, HEX_AX, { ideal: id, delay: 0 })}</div></details>
     </div>
     <div class="card glass rv">
-      <h4><svg class="mk" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#c6ff1a"/><path d="M5.5 10.3l3 3 6-6.4" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>찰떡 파트너</h4>
+      <h4><svg class="mk" viewBox="0 0 20 20" aria-hidden="true"><mask id="mkO"><circle cx="10" cy="10" r="10" fill="#fff"/><path d="M5.5 10.3l3 3 6-6.4" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></mask><circle cx="10" cy="10" r="10" fill="#c6ff1a" mask="url(#mkO)"/></svg>찰떡 파트너</h4>
       <div class="mate"><img src="assets/animals/${partKey}.webp" alt="${ANIMAL[partKey][0]}" onerror="this.style.visibility='hidden'"><div><div class="mcode">${showCode(partKey).replace('-', '<span class="dash">-</span>')}</div><div class="nick">${part.nick}<span class="sep">-</span><span class="an">${ANIMAL[partKey][0]}</span></div>${tags(partKey)}</div></div>
       <p class="quote">${partnerLine}</p>
 
     </div>
     <div class="card glass rv">
-      <h4><svg class="mk" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ff4d4f"/><path d="M6.6 6.6l6.8 6.8m0-6.8l-6.8 6.8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>피할 상대</h4>
+      <h4><svg class="mk" viewBox="0 0 20 20" aria-hidden="true"><mask id="mkX"><circle cx="10" cy="10" r="10" fill="#fff"/><path d="M6.6 6.6l6.8 6.8m0-6.8l-6.8 6.8" stroke="#000" stroke-width="2.2" stroke-linecap="round"/></mask><circle cx="10" cy="10" r="10" fill="#ff4d4f" mask="url(#mkX)"/></svg>피할 상대</h4>
       <div class="mate"><img src="assets/animals/${enKey}.webp" alt="${ANIMAL[enKey][0]}" onerror="this.style.visibility='hidden'"><div><div class="mcode">${showCode(enKey).replace('-', '<span class="dash">-</span>')}</div><div class="nick">${enemy.nick}<span class="sep">-</span><span class="an">${ANIMAL[enKey][0]}</span></div>${tags(enKey)}</div></div>
       <p class="quote">${enemyLine}</p>
     </div>
