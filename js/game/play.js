@@ -408,9 +408,9 @@ async function aiHit(st) {
 async function myFly(to, { h = 1, ms = 1100, via = null, y = 0.09 } = {}, rcv = null) {
   hideAim();
   B.held = null;
-  const land = y < 0.2,
+  const land = y < 0.2 || to.z > -KL,
     a = { x: B.x, y: B.y, z: B.z },
-    b = { x: to.x, y, z: land ? to.z : Math.min(to.z, -KL - 0.05) },
+    b = { x: to.x, y: land ? 0.09 : y, z: land ? to.z : Math.min(to.z, -KL - 0.05) },
     dx = b.x - a.x,
     dz = b.z - a.z,
     n = Math.hypot(dx, dz) || 1,
