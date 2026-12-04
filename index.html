@@ -299,10 +299,8 @@ details[open] > :not(summary) { animation: rise .45s var(--spring); }
 .txt { font-size: 14px; line-height: 1.65; margin: 0; }
 .txt + .txt { margin-top: 8px; }
 .txt b { color: var(--text2); font-weight: 700; margin-right: 4px; }
-.mate { display: grid; grid-template-columns: 76px 1fr 40px; gap: 12px; align-items: center; }
-.mate.solo { grid-template-columns: 76px 1fr; }
-.mate .pet { width: 76px; height: 60px; }
-.mate img { width: 40px; height: 72px; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
+.mate { display: grid; grid-template-columns: 76px 1fr; gap: 12px; align-items: center; }
+.mate img { width: 76px; height: 60px; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
 .mate .tp { font-weight: 900; color: var(--accent); }
 .quote { font-size: 13px; color: var(--text2); margin: 8px 0 0; line-height: 1.55; }
 .tip { font-size: 13px; background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px 10px; margin-top: 8px; }
@@ -1514,13 +1512,13 @@ function showResult(preview) { // preview — F9 상자에서 고른 유형(모�
     </div>
     <div class="card glass rv">
       <h4>찰떡 파트너</h4>
-      <div class="mate solo"><img class="pet" src="pick_assets/animals/${partKey}.webp" alt="${ANIMAL[partKey][0]}" onerror="this.style.visibility='hidden'"><div class="tp">${showCode(partKey)} · ${part.nick} - <span class="an">${ANIMAL[partKey][0]}</span></div></div>
+      <div class="mate"><img src="pick_assets/animals/${partKey}.webp" alt="${ANIMAL[partKey][0]}" onerror="this.style.visibility='hidden'"><div class="tp">${showCode(partKey)} · ${part.nick} - <span class="an">${ANIMAL[partKey][0]}</span></div></div>
       <p class="quote">${partnerLine}</p>
       <div class="tip">경기 전에 「스피드업은 언제?」 하나만 맞춰 보세요</div>
     </div>
     <div class="card glass rv">
-      <h4>피할 패들 (상대)</h4>
-      <div class="mate"><img class="pet" src="pick_assets/animals/${enKey}.webp" alt="${ANIMAL[enKey][0]}" onerror="this.style.visibility='hidden'"><div><div class="tp">${showCode(enKey)} · ${enemy.nick} - <span class="an">${ANIMAL[enKey][0]}</span></div><div class="name" style="font-weight:700">${enemy.p[0].n}</div></div>${img(enemy.p[0])}</div>
+      <h4>피할 상대</h4>
+      <div class="mate"><img src="pick_assets/animals/${enKey}.webp" alt="${ANIMAL[enKey][0]}" onerror="this.style.visibility='hidden'"><div class="tp">${showCode(enKey)} · ${enemy.nick} - <span class="an">${ANIMAL[enKey][0]}</span></div></div>
       <p class="quote">${en.used.map((x) => `내 센 성향 <b style="color:var(--text)">${MEAN[x.letter]}(${x.letter}) ${x.pct}%</b>를 노려요 — ${RULE[x.letter].how}`).join('<br>')}</p>
     </div>
     <div class="card glass rv">
