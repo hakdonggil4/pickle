@@ -92,7 +92,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 /* 코트 위 HUD */
 #fxl { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 #hud, #hud * { pointer-events: none; }
-#intro, #board, #turn, #bottom > *, #bottom button { pointer-events: auto; }
+#board, #turn, #bottom > *, #bottom button { pointer-events: auto; }
 #hud { position: absolute; inset: 0; }
 #top { position: absolute; top: calc(env(safe-area-inset-top) + 8px); left: 10px; right: 10px; display: flex; flex-direction: column; gap: 7px; }
 #prog { display: flex; gap: 3px; padding: 0 6px; }
@@ -137,19 +137,6 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #turn .hits i { width: 7px; height: 7px; border-radius: 50%; animation: popin .4s var(--spring) both; }
 #turn .hits i:last-child { box-shadow: 0 0 0 2px rgba(255,255,255,.55); }
 #board, #turn { display: none; } /* 점수판 · 차례 카드 숨김 — 지우면 다시 보인다 */
-#intro { position: absolute; left: 22px; right: 22px; top: 50%; border-radius: 30px; padding: 22px 20px; text-align: center; transform: translateY(-50%); animation: introIn .6s var(--spring) both; }
-#intro.out { animation: introOut .32s var(--ease) forwards; }
-@keyframes introIn { from { transform: translateY(-50%) scale(.85); opacity: 0; filter: blur(8px); } }
-@keyframes introOut { to { transform: translateY(-50%) scale(1.06); opacity: 0; filter: blur(8px); } }
-#intro.mp { box-shadow: var(--glass-shadow), 0 0 0 2px var(--accent), 0 0 44px rgba(198,255,26,.45); }
-#intro .k { font-size: 12px; font-weight: 800; letter-spacing: .14em; color: var(--accent); }
-#intro h2 { margin: 6px 0 12px; font-size: 30px; font-weight: 900; letter-spacing: -.03em; }
-#intro .vs { display: flex; justify-content: center; align-items: center; gap: 16px; font-size: 38px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
-#intro .vs small { display: block; margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--text2); }
-#intro .vs .u { color: var(--me); } #intro .vs .t { color: var(--opp); } #intro .vs span { color: var(--text3); font-size: 28px; }
-#intro .sv { margin-top: 10px; font-size: 13px; color: var(--text2); }
-#intro p { margin: 12px 0 0; font-size: 14px; line-height: 1.55; color: #f2f2f2; }
-#intro .tap { margin-top: 12px; font-size: 12px; color: var(--text3); animation: blink 1s ease-in-out infinite alternate; }
 #toast { position: absolute; left: 18px; right: 18px; top: 44%; text-align: center; }
 #toast .pill { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 20px; border-radius: 22px; animation: toastIn .45s var(--spring) both; }
 #toast.out .pill { animation: toastOut .28s var(--ease) forwards; }
@@ -195,17 +182,23 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #shots { display: flex; flex-direction: column; gap: 8px; animation: rise .5s var(--spring); } /* both를 쓰면 끝난 뒤에도 안쪽 유리 블러가 꺼진다 */
 /* 위 줄 = 회전(직선 · 커트, 기본값 없음), 아래 줄 = 세기 약 · 중 · 강(왼쪽 → 오른쪽). 회전을 골라야 세기가 켜진다 */
 #pows { display: flex; flex-direction: column; gap: 8px; }
-#pows .spin, #pows .bar { display: flex; gap: 8px; }
-#pows .spin button { min-height: 46px; flex-direction: row; gap: 6px; }
+#pows .spin { display: flex; gap: 8px; }
+#pows .spin button { flex: 1; min-height: 46px; border-radius: 18px; display: flex; align-items: center; justify-content: center; gap: 6px; }
 #pows .spin .on { background: var(--accent); color: var(--accent-ink); } #pows .spin .on small { color: rgba(0,0,0,.62); }
-#pows .bar.wait button { opacity: .38; }
-#pows .bar i { align-self: stretch; height: 4px; margin: 5px 12px 0; border-radius: 2px; background: linear-gradient(90deg, #fff calc(var(--w) * 100%), rgba(255,255,255,.16) 0); }
-#pows .lock { opacity: .45; } #pows .lock b { text-decoration: line-through; } #pows .lock i { visibility: hidden; }
-#pows button { flex: 1; min-height: 58px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
 #pows b { font-size: 20px; font-weight: 900; }
 #pows small { font-size: 12px; font-weight: 700; color: var(--text2); }
-#pows .safe { box-shadow: var(--glass-shadow), inset 0 0 0 2px rgba(198,255,26,.75); } #pows .safe small { color: #e6ff8c; }
-#pows .over { box-shadow: var(--glass-shadow), inset 0 0 0 2px rgba(255,255,255,.85); } #pows .over small { color: #fff; } /* 안전 = 연두 테, 떠요 = 흰 테 */
+/* 세기 슬라이더 — 처음엔 손잡이가 없다(기본값 없음). 칸 구분선 2개, 잠긴 강 칸은 빗금 */
+#pows .pw { border-radius: 18px; padding: 10px 12px 8px; }
+#pows .pw.wait { opacity: .38; }
+#pows .pwtop { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 2px 8px; }
+#pows .track { position: relative; height: 36px; border-radius: 18px; overflow: hidden; touch-action: none; cursor: pointer;
+  background: linear-gradient(90deg, transparent calc(33.33% - 1px), rgba(255,255,255,.3) 0 calc(33.33% + 1px), transparent 0 calc(66.67% - 1px), rgba(255,255,255,.3) 0 calc(66.67% + 1px), transparent 0), rgba(255,255,255,.1); }
+#pows .track .fill { position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--v) * 100%); background: linear-gradient(90deg, rgba(198,255,26,.3), var(--accent)); }
+#pows .track .knob { position: absolute; top: 4px; left: calc(var(--v) * 100%); width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+#pows .track:not(.on) .fill, #pows .track:not(.on) .knob { display: none; }
+#pows .track .pop { position: absolute; top: 0; bottom: 0; right: 0; background: repeating-linear-gradient(135deg, rgba(255,255,255,.3) 0 5px, transparent 5px 10px); } /* 연습만 — 공이 뜨는 구간 */
+#pows .track .lk { position: absolute; top: 0; bottom: 0; left: 66.67%; right: 0; display: grid; place-items: center; background: repeating-linear-gradient(135deg, rgba(0,0,0,.55) 0 6px, rgba(0,0,0,.35) 6px 12px); font-size: 11px; font-weight: 800; color: var(--text2); }
+#pows .ticks { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 5px; text-align: center; font-size: 12px; font-weight: 800; color: var(--text2); }
 #pows .fire { animation: fire .4s var(--ease); }
 @keyframes fire { from { box-shadow: var(--glass-shadow), 0 0 0 0 rgba(198,255,26,.85); } to { box-shadow: var(--glass-shadow), 0 0 0 20px rgba(198,255,26,0); } }
 #shots.off > * { opacity: .42; filter: saturate(.3); }
@@ -363,14 +356,13 @@ details[open] > :not(summary) { animation: rise .45s var(--spring); }
       <div id="qcard" hidden></div>
       <div id="sub" hidden></div>
     </div>
-    <div id="intro" class="glass" hidden></div>
     <div id="toast" hidden></div>
     <div id="qbig" hidden aria-live="polite"></div>
     <div id="guide" hidden></div>
     <div id="bottom">
       <div id="hint" class="glass" hidden></div>
       <div id="shots" hidden>
-        <div id="pows" role="group" aria-label="회전(직선 · 커트)과 세기(약 · 중 · 강) — 세기를 누르면 바로 쳐요"></div>
+        <div id="pows" role="group" aria-label="회전(직선 · 커트)과 세기 슬라이더(약 · 중 · 강) — 밀다가 놓으면 바로 쳐요"></div>
       </div>
     </div>
     <div class="flash"></div>
@@ -679,7 +671,7 @@ app.addEventListener('pointerdown', (e) => {
 }, true);
 
 // ===== HUD — 점수판 · 차례 카드 · 진행 막대 · 안내 =====
-const turnEl = $('#turn'), introEl = $('#intro'), hint = $('#hint'), shots = $('#shots'), powsEl = $('#pows'), toastEl = $('#toast'), guide = $('#guide');
+const turnEl = $('#turn'), hint = $('#hint'), shots = $('#shots'), powsEl = $('#pows'), toastEl = $('#toast'), guide = $('#guide');
 function setHint(t, warn) { hint.hidden = !t; hint.textContent = t || ''; hint.classList.remove('warn'); if (warn) { void hint.offsetWidth; hint.classList.add('warn'); } }
 function hideBottom() { zoneEl.style.display = 'none'; shots.hidden = true; setHint(''); shots.classList.remove('off'); }
 async function toast(main, sub, ms = 1000, tone = '') {
@@ -743,7 +735,6 @@ function setProg(i) { $$('#prog i').forEach((e, j) => { e.classList.toggle('done
 const SV = (by, bx, bz, rcv) => ({ by, say: '서브 — 대각선으로', bounce: [bx, bz], stop: [bx * 1.12, bz + Math.sign(bz) * 1.3, .6], h: 1.4, ms: 1300, rcv });
 const RALLIES = [
   { name: '상대 서브 — 내 리턴', serve: 'them', server: 'a', call: [0, 0, 2], win: true,
-    desc: '0-0-2로 시작해요. 처음 서브하는 팀은 한 명(2번 서버)만 서브해요. 상대 A가 대각선으로 서브하고, 나는 베이스라인에서 받아요. 파트너는 키친 라인에 있어요. 서브 팀은 리턴이 튈 때까지 뒤에 있어야 해요.',
     steps: [SV('a', 1.2, 5.0, 'me'), 0, 1,
       { by: 'near', say: '3구째 드롭 — 키친에 떨구고 올라와요', bounce: [-.9, 1.3], stop: [-1.0, 2.1, .4], h: 1.3, ms: 1500, rcv: 'mate', run: { a: [-1.35, -2.45], b: [1.35, -2.45] } },
       { by: 'mate', say: '딩크', bounce: [1.0, -1.25], stop: [1.1, -2.1, .35], h: .9, ms: 1050, rcv: 'b' },
@@ -758,7 +749,6 @@ const RALLIES = [
       { by: 'near', say: '한 번 더!', stop: [1.45, 2.25, 1.2], h: .12, ms: 480, rcv: 'me' },
       6] },
   { name: '우리 서브 — 내 서브', serve: 'me', server: 'me', call: [0, 0, 1], final: true,
-    desc: '사이드 아웃으로 서브권을 가져왔어요. 0-0-1, 오른쪽에 선 내가 1번 서버예요. 우리 팀은 둘 다 베이스라인에 서요. 상대는 리시버만 뒤에, 리시버 파트너는 키친 라인에 있어요.',
     steps: [7,
       { by: 'a', say: '리턴 — 깊게 보내고 키친으로 달려와요', bounce: [1.1, 5.6], stop: [1.45, 6.5, .65], h: 1.1, ms: 1250, rcv: 'me', run: { a: [-1.35, -2.45] } },
       8, 9,
@@ -894,7 +884,7 @@ svg.addEventListener('pointerdown', (e) => {
 });
 svg.addEventListener('pointermove', (e) => { if (phase && phase !== 'auto' && svg.hasPointerCapture(e.pointerId)) aimAt(pick(e), false); });
 svg.addEventListener('pointerup', (e) => { if (phase && phase !== 'auto' && svg.hasPointerCapture(e.pointerId)) aimAt(pick(e), true); });
-hud.addEventListener('pointerdown', (e) => { if (phase === 'auto' && e.target.closest('#top, #intro, #board, #turn')) skipTap(); });
+hud.addEventListener('pointerdown', (e) => { if (phase === 'auto' && e.target.closest('#top, #board, #turn')) skipTap(); });
 
 function aimAt(p, up) {
   const dec = DEC[cur];
@@ -910,50 +900,90 @@ function aimAt(p, up) {
   if (phase === 'aim') { showPower(); if (up) { shots.classList.remove('off'); setHint(stepHint()); } }
   if (up) { buzz(10); }
 }
-// 세기 — 왼쪽 약 → 오른쪽 강. 0.5 이상이면 「세게」(드라이브 · 맞받기 · 오버헤드)로 친다
-// 연습(Q1~Q3)에서만 세기마다 안전 · 뜬다를 보여 준다 — 계속 보이면 취향이 아니라 「힌트를 따르는지」를 재게 된다. ATP · 네트(못 고름)는 늘 보인다
-const LV = [['약', .15], ['중', .5], ['강', .85]];
+// 세기 — 슬라이더. 왼쪽 약 → 오른쪽 강, 밀다가 놓으면 친다. 기본값이 없다(처음 닿은 곳부터) — 안 만진 값으로 쏠리지 않게
+// 칸은 약 · 중 · 강 셋으로 보이고 값은 이어진다. 칸 → 힘 p: 약 0 ~ 0.5(부드럽게), 중 0.5 ~ 0.75, 강 0.75 ~ 1. p 0.5 이상이면 「세게」(드라이브 · 맞받기 · 오버헤드)
+const ZONE = ['약', '중', '강'], toP = (v) => (v < 1 / 3 ? v * 1.5 : .5 + (v - 1 / 3) * .75);
 const LV_SUB = { hands: ['막기', '맞받기', '세게 맞받기'], lob: ['튀긴 뒤', '오버헤드', '스매시'] };
-const TUTOR = 3; // Q1~Q3 = 연습
-// 네트보다 낮은 공을 네트 가까이(4.5m 안)에서 강하게 치면 네트에 걸린다 — 강은 못 고른다.
+const TUTOR = 3; // Q1~Q3 = 연습 — 슬라이더에 공이 뜨는 구간(빗금)을 보여 준다. 계속 보이면 취향이 아니라 「힌트를 따르는지」를 재게 된다
+// 네트보다 낮은 공을 네트 가까이(4.5m 안)에서 강하게 치면 네트에 걸린다 — 슬라이더가 강 칸 앞에서 멈춘다.
 // 서브(언더핸드로 올려 친다) · ATP(기둥 바깥이라 네트를 안 넘는다)는 예외. 베이스라인 쪽은 높게 그려 넘길 수 있어 드라이브가 된다
-const netLock = (dec, a, p) => p > .6 && dec.kind !== 'serve' && !isATP(dec, a, p) && contactH(dec, p) < NET && B.z < 4.5;
+const netLock = (dec, a, p) => p >= .75 && dec.kind !== 'serve' && !isATP(dec, a, p) && contactH(dec, p) < NET && B.z < 4.5;
+let pw = null, sliding = false;
 function stepHint() {
   const h = DEC[cur].scene === 'lob' ? '' : `공 높이: ${hName(B.y)} · `;
   if (spin == null) return `${h}어떻게 칠까요? 직선이나 커트를 골라요`;
-  if (aim && netLock(DEC[cur], aim, LV[2][1])) return `${h}낮은 공이라 강은 네트에 걸려요`;
-  return `${h}얼마나 세게 칠까요? 누르면 바로 쳐요${cur < TUTOR ? '. 흰 테는 공이 떠요' : ''}`;
+  if (aim && netLock(DEC[cur], aim, 1)) return `${h}낮은 공이라 강은 네트에 걸려요`;
+  return `${h}얼마나 세게 칠까요? 밀다가 놓으면 쳐요${cur < TUTOR ? '. 빗금은 공이 떠요' : ''}`;
 }
-function showPower() {
-  const dec = DEC[cur], sub = LV_SUB[dec.kind === 'hands' ? 'hands' : dec.scene === 'lob' ? 'lob' : ''] || [], tutor = cur < TUTOR && !!aim && spin != null;
-  const spinRow = [[false, '직선', '플랫'], [true, '커트', '깎아 치기']].map(([c, lb, s]) => `<button type="button" class="glass${spin === c ? ' on' : ''}" data-cut="${+c}" aria-pressed="${spin === c}"><b>${lb}</b><small>${s}</small></button>`).join('');
-  const bar = LV.map(([lb, p], i) => {
-    const lock = !!aim && netLock(dec, aim, p), atp = !!aim && !lock && isATP(dec, aim, p), over = tutor && !lock && !atp && isPop(dec, aim, p, spin);
-    return `<button type="button" class="glass ${lock ? 'lock' : atp || (tutor && !over) ? 'safe' : over ? 'over' : ''}" data-p="${p}"><b>${lb}</b><small>${lock ? '네트에 걸려요' : atp ? 'ATP!' : over ? '떠요' : sub[i] || ''}</small><i style="--w:${(i + 1) / 3}"></i></button>`;
-  }).join('');
-  powsEl.innerHTML = `<div class="spin">${spinRow}</div><div class="bar${spin == null ? ' wait' : ''}">${bar}</div>`;
-  if (!aim || phase !== 'aim') return;
-  // 점선 = 고른 회전 · 중 세기. 로브 · 와이드는 달려가서 칠 자리에서, ATP면 기둥 바깥으로
-  const c = !!spin, atp = isATP(dec, aim, .5), from = dec.scene ? runSpot(dec, .5, atp).hit : B;
-  const tags = classify(aim.x, aim.z, aim.body, dec, shotOf(.5, c), oppPos()), f = flight(dec, aim, .5, c, false, tags, atp, from);
+function preview(p) { // 점선 = 고른 회전 · 지금 세기. 로브 · 와이드는 달려가서 칠 자리에서, ATP면 기둥 바깥으로
+  const dec = DEC[cur], c = !!spin, atp = isATP(dec, aim, p), from = dec.scene ? runSpot(dec, p, atp).hit : B;
+  const tags = classify(aim.x, aim.z, aim.body, dec, shotOf(p, c), oppPos()), f = flight(dec, aim, p, c, false, tags, atp, from);
   drawTraj(from, { x: aim.x, y: f.y ?? .09, z: aim.z }, f.h, f.via); trajEl.classList.remove('over');
 }
-powsEl.addEventListener('click', (e) => {
-  const b = e.target.closest('button');
-  if (!b || phase !== 'aim') return;
-  if (!aim) { setHint('먼저 보낼 곳을 탭해 주세요', true); buzz(10); return; }
-  if (b.dataset.cut != null) { spin = b.dataset.cut === '1'; buzz(10); showPower(); setHint(stepHint()); return; } // ② 회전
-  if (spin == null) { setHint('먼저 직선이나 커트를 골라요', true); buzz(10); return; }
-  if (b.classList.contains('lock')) { setHint('낮은 공이라 강하게 치면 네트에 걸려요. 약이나 중으로 쳐요', true); buzz([20, 30, 20]); return; }
-  const p = +b.dataset.p; // ③ 세기 — 누르면 바로 친다
-  b.classList.add('fire'); buzz(15);
+function showPower() {
+  const dec = DEC[cur], lock = !!aim && netLock(dec, aim, 1), tutor = cur < TUTOR && !!aim && spin != null;
+  let popAt = 1;
+  if (tutor) for (let v = 0; v <= 1; v += .02) { const p = toP(v); if (!isATP(dec, aim, p) && isPop(dec, aim, p, spin)) { popAt = v; break; } }
+  pw = null;
+  const spinRow = [[false, '직선', '플랫'], [true, '커트', '깎아 치기']].map(([c, lb, s]) => `<button type="button" class="glass${spin === c ? ' on' : ''}" data-cut="${+c}" aria-pressed="${spin === c}"><b>${lb}</b><small>${s}</small></button>`).join('');
+  powsEl.innerHTML = `<div class="spin">${spinRow}</div>
+    <div class="pw glass${spin == null ? ' wait' : ''}"><div class="pwtop"><b>세기</b><small>밀다가 놓으면 바로 쳐요</small></div>
+    <div class="track" style="--v:0">${tutor && popAt < (lock ? 2 / 3 : 1) ? `<span class="pop" style="left:${(popAt * 100).toFixed(1)}%"></span>` : ''}${lock ? '<span class="lk">네트</span>' : ''}<i class="fill"></i><i class="knob"></i></div>
+    <div class="ticks"><span>약</span><span>중</span><span>강</span></div></div>`;
+  if (aim && phase === 'aim') preview(.5);
+}
+function slide(t, e) {
+  const dec = DEC[cur], r = t.getBoundingClientRect(), lock = netLock(dec, aim, 1);
+  let v = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+  const capped = lock && v > .66; if (capped) v = .66;
+  pw = v; t.classList.add('on'); t.style.setProperty('--v', v.toFixed(3));
+  const p = toP(v), z = Math.min(2, Math.floor(v * 3)), sub = (LV_SUB[dec.kind === 'hands' ? 'hands' : dec.scene === 'lob' ? 'lob' : ''] || [])[z];
+  const note = capped ? '더 세면 네트에 걸려요' : isATP(dec, aim, p) ? 'ATP!' : cur < TUTOR && isPop(dec, aim, p, spin) ? '떠요' : sub || '';
+  $('.pwtop', powsEl).innerHTML = `<b>${ZONE[z]}</b><small>${note}</small>`;
+  if (capped && !t.dataset.cap) { t.dataset.cap = '1'; buzz([20, 30, 20]); } else if (!capped) delete t.dataset.cap;
+  preview(p);
+}
+function fire(p) { // ③ 세기 — 친다
+  $('.track', powsEl)?.classList.add('fire'); buzz(15);
   setAng(PL.me, (15 + 65 * p) * sgn(PL.me)); // 세기만큼 패들을 뒤로 뺐다가
   onFire?.({ p, cut: spin });
+}
+powsEl.addEventListener('click', (e) => { // ② 회전
+  const b = e.target.closest('.spin button');
+  if (!b || phase !== 'aim') return;
+  if (!aim) { setHint('먼저 보낼 곳을 탭해 주세요', true); buzz(10); return; }
+  spin = b.dataset.cut === '1'; buzz(10); showPower(); setHint(stepHint());
 });
-// PC 키보드 — 방향키로 착지 표시, Q · W = 직선 · 커트, 1 · 2 · 3 = 약 · 중 · 강(바로 친다), Enter 이동 확인
+powsEl.addEventListener('pointerdown', (e) => {
+  const t = e.target.closest('.track');
+  if (!t || phase !== 'aim') return;
+  if (!aim) { setHint('먼저 보낼 곳을 탭해 주세요', true); buzz(10); return; }
+  if (spin == null) { setHint('먼저 직선이나 커트를 골라요', true); buzz(10); return; }
+  sliding = true; try { t.setPointerCapture(e.pointerId); } catch {}
+  slide(t, e); buzz(5);
+});
+powsEl.addEventListener('pointermove', (e) => { const t = e.target.closest('.track'); if (sliding && t) slide(t, e); });
+powsEl.addEventListener('pointerup', (e) => {
+  const t = e.target.closest('.track');
+  if (!sliding || !t) return;
+  sliding = false;
+  if (e.clientY < t.getBoundingClientRect().top - 60) { // 손가락을 위로 빼고 놓으면 취소
+    showPower(); $('.pwtop', powsEl).innerHTML = '<b>세기</b><small>취소했어요. 다시 밀어 주세요</small>'; return;
+  }
+  fire(toP(pw));
+});
+powsEl.addEventListener('pointercancel', () => { sliding = false; });
+// PC 키보드 — 방향키로 착지 표시, Q · W = 직선 · 커트, 1 · 2 · 3 = 약 · 중 · 강 칸 가운데로 바로 친다, Enter 이동 확인
 addEventListener('keydown', (e) => {
   if (!phase || phase === 'auto' || e.repeat) return;
-  if (phase === 'aim') { const k = e.key.toLowerCase(), i = 'qw'.indexOf(k); if (k && i >= 0) $$('.spin button', powsEl)[i]?.click(); else if (/^[1-3]$/.test(k)) $$('.bar button', powsEl)[+k - 1]?.click(); }
+  if (phase === 'aim') {
+    const k = e.key.toLowerCase(), i = k.length === 1 ? 'qw'.indexOf(k) : -1;
+    if (i >= 0) $$('.spin button', powsEl)[i]?.click();
+    else if (/^[1-3]$/.test(k) && aim && spin != null) {
+      const v = (+k - .5) / 3;
+      if (v > 2 / 3 && netLock(DEC[cur], aim, 1)) { setHint('낮은 공이라 강하게 치면 네트에 걸려요. 약이나 중으로 쳐요', true); buzz([20, 30, 20]); } else fire(toP(v));
+    }
+  }
   const step = { ArrowLeft: [-.3, 0], ArrowRight: [.3, 0], ArrowUp: [0, -.3], ArrowDown: [0, .3] }[e.key];
   if (step) {
     e.preventDefault();
@@ -1054,31 +1084,23 @@ function reply(st) {
   return { ...st, say: r.say, tag: r.tag, stop: [sx, sz, r.y ?? sy], h: r.h, ms: Math.round((st.ms || 1100) * r.sp), bounce };
 }
 
-// ===== 랠리 소개 — 점수 · 서브 · 대형. 다음 랠리는 끊김 없이 이어진다 =====
+// ===== 랠리 시작 — 점수판 · 서브 대형. 설명 카드 없이 바로 이어진다 =====
 async function intro(R, ri) {
   CR = R; R.hits = 0; R.last = null; R.fresh = false;
   phase = 'auto'; speed = 1; turnEl.hidden = true; subEl.hidden = qcard.hidden = true; hideBottom(); hideAim(); showBall(false);
   $('.hits', turnEl).innerHTML = '';
   setScore(R.call, R.serve);
-  const [a, b, sv] = R.call, us = R.serve === 'me' ? a : b, them = R.serve === 'me' ? b : a;
-  introEl.className = 'glass';
-  introEl.innerHTML = `<div class="k">RALLY ${ri + 1} / ${RALLIES.length}</div><h2>${R.name}</h2>
-    <div class="vs"><div class="u">${us}<small>우리</small></div><span>:</span><div class="t">${them}<small>상대</small></div></div>
-    <div class="sv">${R.serve === 'me' ? '우리' : '상대'} 서브 · ${sv}번 서버 · 콜 ${R.call.join('-')}</div>
-    <p>${R.desc}</p><div class="tap">탭하면 바로 시작해요</div>`;
   camTo(REG.full, 800);
   const { pos } = formation(R);
   for (const p of Object.values(PL)) { setAng(p, 0); p.g.classList.remove('on'); }
-  if (ri) await Promise.all(Object.values(PL).map((p) => walk(p, pos[p.key], 1000))); // 다음 랠리 — 각자 서브 대형 자리로 걸어간 뒤 소개
+  if (ri) await Promise.all(Object.values(PL).map((p) => walk(p, pos[p.key], 1000))); // 다음 랠리 — 각자 서브 대형 자리로 걸어간다
   else { // 경기 시작 — 몸풀기 장면에서 서브 대형으로
     const pls = $('#pls', svg); pls.style.opacity = 0; await wait(260);
     for (const p of Object.values(PL)) { [p.x, p.z] = pos[p.key]; place(p); stride(p, null); }
     pls.style.opacity = 1;
   }
-  introEl.hidden = false;
   B.held = PL[R.server]; showBall(true);
-  await Promise.race([wait(1500), nextTap()]);
-  introEl.classList.add('out'); await wait(300); introEl.hidden = true; speed = 1;
+  await wait(700); speed = 1; // 설명 카드 없이 — 점수 · 서브는 위 점수판에
 }
 
 // ===== 내 결정 하나 (4-2) — 내 차례 알림 → 상황 읽기 → 고르기 =====
