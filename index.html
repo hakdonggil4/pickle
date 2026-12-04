@@ -24,7 +24,7 @@
 html, body { margin: 0; height: 100%; background: #000; color: var(--text); overscroll-behavior: none;
   font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
   font-size: 16px; letter-spacing: -.01em; -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; }
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* 사파리는 -webkit- 이 있어야 꾹 눌러도 글자 선택이 안 된다 */
 #app { position: relative; max-width: 480px; height: 100dvh; margin: 0 auto; overflow: hidden; background: #0b0b0b; isolation: isolate; }
 #app.shake { animation: shake .25s; }
 [hidden] { display: none !important; }
@@ -191,10 +191,10 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #pows .pw { border-radius: 18px; padding: 10px 12px 8px; }
 #pows .pw.wait { opacity: .38; }
 #pows .pwtop { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 2px 8px; }
-#pows .track { position: relative; height: 36px; border-radius: 18px; overflow: hidden; touch-action: none; cursor: pointer;
+#pows .track { position: relative; height: 44px; border-radius: 22px; overflow: hidden; touch-action: none; cursor: pointer;
   background: linear-gradient(90deg, transparent calc(33.33% - 1px), rgba(255,255,255,.3) 0 calc(33.33% + 1px), transparent 0 calc(66.67% - 1px), rgba(255,255,255,.3) 0 calc(66.67% + 1px), transparent 0), rgba(255,255,255,.1); }
 #pows .track .fill { position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--v) * 100%); background: linear-gradient(90deg, rgba(198,255,26,.3), var(--accent)); }
-#pows .track .knob { position: absolute; top: 4px; left: calc(var(--v) * 100%); width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+#pows .track .knob { position: absolute; top: 4px; left: calc(var(--v) * 100%); width: 36px; height: 36px; margin-left: -18px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
 #pows .track:not(.on) .fill, #pows .track:not(.on) .knob { display: none; }
 #pows .track .pop { position: absolute; top: 0; bottom: 0; right: 0; background: repeating-linear-gradient(135deg, rgba(255,255,255,.3) 0 5px, transparent 5px 10px); } /* 연습만 — 공이 뜨는 구간 */
 #pows .track .lk { position: absolute; top: 0; bottom: 0; left: 66.67%; right: 0; display: grid; place-items: center; background: repeating-linear-gradient(135deg, rgba(0,0,0,.55) 0 6px, rgba(0,0,0,.35) 6px 12px); font-size: 11px; font-weight: 800; color: var(--text2); }
@@ -908,7 +908,7 @@ const TUTOR = 3; // Q1~Q3 = 연습 — 슬라이더에 공이 뜨는 구간(빗�
 // 네트보다 낮은 공을 네트 가까이(4.5m 안)에서 강하게 치면 네트에 걸린다 — 슬라이더가 강 칸 앞에서 멈춘다.
 // 서브(언더핸드로 올려 친다) · ATP(기둥 바깥이라 네트를 안 넘는다)는 예외. 베이스라인 쪽은 높게 그려 넘길 수 있어 드라이브가 된다
 const netLock = (dec, a, p) => p >= .75 && dec.kind !== 'serve' && !isATP(dec, a, p) && contactH(dec, p) < NET && B.z < 4.5;
-let pw = null, sliding = false;
+let pw = null, drag = null; // drag = 지금 밀고 있는 슬라이더
 function stepHint() {
   const h = DEC[cur].scene === 'lob' ? '' : `공 높이: ${hName(B.y)} · `;
   if (spin == null) return `${h}어떻게 칠까요? 직선이나 커트를 골라요`;
@@ -957,22 +957,27 @@ powsEl.addEventListener('click', (e) => { // ② 회전
 powsEl.addEventListener('pointerdown', (e) => {
   const t = e.target.closest('.track');
   if (!t || phase !== 'aim') return;
+  e.preventDefault(); // 꾹 눌러도 글자 선택 · 메뉴가 끼어들지 않게
   if (!aim) { setHint('먼저 보낼 곳을 탭해 주세요', true); buzz(10); return; }
   if (spin == null) { setHint('먼저 직선이나 커트를 골라요', true); buzz(10); return; }
-  sliding = true; try { t.setPointerCapture(e.pointerId); } catch {}
+  drag = t; try { t.setPointerCapture(e.pointerId); } catch {}
   slide(t, e); buzz(5);
 });
-powsEl.addEventListener('pointermove', (e) => { const t = e.target.closest('.track'); if (sliding && t) slide(t, e); });
-powsEl.addEventListener('pointerup', (e) => {
-  const t = e.target.closest('.track');
-  if (!sliding || !t) return;
-  sliding = false;
+// 손가락이 슬라이더 밖으로 나가도 놓을 때까지 따라간다 — 창 전체에서 받는다(캡처가 안 되는 브라우저 포함)
+addEventListener('pointermove', (e) => { if (drag) { e.preventDefault(); slide(drag, e); } }, { passive: false });
+addEventListener('pointerup', (e) => {
+  if (!drag) return;
+  const t = drag; drag = null;
+  if (phase !== 'aim') return;
   if (e.clientY < t.getBoundingClientRect().top - 60) { // 손가락을 위로 빼고 놓으면 취소
     showPower(); $('.pwtop', powsEl).innerHTML = '<b>세기</b><small>취소했어요. 다시 밀어 주세요</small>'; return;
   }
   fire(toP(pw));
 });
-powsEl.addEventListener('pointercancel', () => { sliding = false; });
+addEventListener('pointercancel', () => { // 브라우저가 손가락을 놓쳤을 때 — 치지 않고 다시 밀게 한다
+  if (!drag) return;
+  drag = null; showPower(); $('.pwtop', powsEl).innerHTML = '<b>세기</b><small>다시 밀어 주세요</small>';
+});
 // PC 키보드 — 방향키로 착지 표시, Q · W = 직선 · 커트, 1 · 2 · 3 = 약 · 중 · 강 칸 가운데로 바로 친다, Enter 이동 확인
 addEventListener('keydown', (e) => {
   if (!phase || phase === 'auto' || e.repeat) return;
