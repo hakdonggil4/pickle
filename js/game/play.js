@@ -558,7 +558,7 @@ async function runDecision(i) {
   hideBottom();
   hideAim();
   const inc = dec.kind !== 'move' && CR.inc?.mod ? CR.inc : null,
-    title = inc ? inc.say : dec.cap,
+    title = inc ? `${inc.say}. ${dec.kind === 'hands' ? '어떻게 받을까요?' : '어디로 보낼까요?'}` : dec.cap,
     chips = inc ? [...inc.info, ...dec.info] : [...dec.info, ...(dec.ball || [])];
   setTurn('me', {
     no: dec.kind === 'move' ? '자리 잡기' : shotName(CR.hits + 1),
