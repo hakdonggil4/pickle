@@ -386,7 +386,7 @@ async function aiHit(st) {
   await reach(p);
   B.held = null;
   const hard = (st.ms || 1100) <= 800 && (st.h ?? 1) <= 0.3;
-  if (p.team !== 'us') CR.inc = { say: st.say, mod: !!st.mod };
+  if (p.team !== 'us') CR.inc = { say: st.say, info: st.info, mod: !!st.mod };
   await swing(p);
   if (hard) impact(true, B);
   else {
@@ -415,26 +415,57 @@ async function myFly(to, { h = 1, ms = 1100, via = null, y = 0.09 } = {}) {
 }
 
 const REPLY = {
-  pop: { say: '공이 떴어요!', h: 0.12, sp: 0.6 },
-  lob: { tag: '로브 수비', say: '로브를 쫓아가 겨우 넘겨요 — 공이 높아요', y: 1.7, h: 2.0, sp: 1.3 },
-  jam: { tag: '겨우 막음', say: '몸쪽 공을 겨우 막았어요 — 공이 떠요', y: 1.4, h: 0.9, sp: 1.1 },
-  drive: { tag: '리셋', say: '드라이브를 막아 낮게 떨궈요', y: 0.35, h: 0.6, sp: 1.1, low: true },
-  slice: { tag: '퍼 올림', say: '낮게 깔린 커트를 퍼 올려요 — 살짝 떠요', y: 1.0, h: 1.0, sp: 1.15 },
-  dink: { tag: '딩크', say: '딩크로 받아쳐요', y: 0.35, h: 0.9, sp: 1, low: true },
-  cutDink: { tag: '퍼 올림', say: '낮게 깔린 커트 딩크를 겨우 퍼 올려요', y: 0.8, h: 1.0, sp: 1.1 },
-  slow: { tag: '드라이브!', say: '느린 공이라 기다렸다 세게 쳐요!', y: 0.9, h: 0.2, sp: 0.75 },
-
-  block: { tag: '다시 공격', say: '막힌 공을 다시 몸쪽으로!', y: 1.15, h: 0.15, sp: 1 },
-  cutBlock: { tag: '띄워 넘김', say: '깎아 막은 공이 낮아서 띄워 넘겨요', y: 1.05, h: 0.4, sp: 1.2 },
-  counter: { tag: '맞받기', say: '맞받아쳐요!', y: 1.35, h: 0.1, sp: 0.85 },
+  pop: { say: '내 공이 떠서 상대가 세게 내리쳤어요', info: ['빠르게 와요'], h: 0.12, sp: 0.6 },
+  lob: {
+    say: '상대가 로브를 쫓아가 겨우 넘겼어요',
+    info: ['공이 높아요', '느리게 와요'],
+    y: 1.7,
+    h: 2.0,
+    sp: 1.3,
+  },
+  jam: { say: '상대가 몸쪽 공을 겨우 막았어요', info: ['공이 떠요'], y: 1.4, h: 0.9, sp: 1.1 },
+  drive: {
+    say: '상대가 드라이브를 막아 낮게 떨궜어요',
+    info: ['낮은 공', '한 번 튀어서 와요'],
+    y: 0.35,
+    h: 0.6,
+    sp: 1.1,
+    low: true,
+  },
+  slice: { say: '상대가 낮게 깔린 커트를 퍼 올렸어요', info: ['살짝 떠요'], y: 1.0, h: 1.0, sp: 1.15 },
+  dink: {
+    say: '상대도 딩크로 받았어요',
+    info: ['낮은 공', '한 번 튀어서 와요'],
+    y: 0.35,
+    h: 0.9,
+    sp: 1,
+    low: true,
+  },
+  cutDink: {
+    say: '상대가 커트 딩크를 겨우 퍼 올렸어요',
+    info: ['네트 높이쯤 와요'],
+    y: 0.8,
+    h: 1.0,
+    sp: 1.1,
+  },
+  slow: { say: '느린 공이라 상대가 기다렸다 세게 쳤어요', info: ['빠르게 와요'], y: 0.9, h: 0.2, sp: 0.75 },
+  block: { say: '막은 공을 상대가 다시 공격했어요', info: ['몸쪽으로 와요'], y: 1.15, h: 0.15, sp: 1 },
+  cutBlock: {
+    say: '깎아 막은 공이 낮아서 상대가 띄워 넘겼어요',
+    info: ['공이 떠요'],
+    y: 1.05,
+    h: 0.4,
+    sp: 1.2,
+  },
+  counter: { say: '상대가 맞받아쳤어요', info: ['빠르게 와요'], y: 1.35, h: 0.1, sp: 0.85 },
   cutCounter: {
-    tag: '타이밍 놓침',
-    say: '깎인 맞받기에 타이밍을 놓쳐요 — 공이 떠요',
+    say: '깎인 맞받기에 상대가 타이밍을 놓쳤어요',
+    info: ['공이 떠요'],
     y: 1.55,
     h: 0.35,
     sp: 1.15,
   },
-  counterBody: { tag: '겨우 댐', say: '몸쪽 맞받기에 겨우 대요 — 공이 떠요', y: 1.75, h: 0.5, sp: 1.25 },
+  counterBody: { say: '몸쪽 맞받기에 상대가 겨우 댔어요', info: ['공이 떠요'], y: 1.75, h: 0.5, sp: 1.25 },
 };
 function myKind(L) {
   const t = L.tags,
@@ -465,7 +496,7 @@ function reply(st) {
   return {
     ...st,
     say: r.say,
-    tag: r.tag,
+    info: r.info,
     stop: [sx, sz, r.y ?? sy],
     h: r.h,
     ms: Math.round((st.ms || 1100) * r.sp),
@@ -522,12 +553,13 @@ async function runDecision(i) {
   phase = 'auto';
   hideBottom();
   hideAim();
-  const inc = CR.inc,
-    title = inc?.mod ? inc.say : dec.cap;
+  const inc = dec.kind !== 'move' && CR.inc?.mod ? CR.inc : null,
+    title = inc ? inc.say : dec.cap,
+    chips = inc ? [...inc.info, ...dec.info] : [...dec.info, ...(dec.ball || [])];
   setTurn('me', {
     no: dec.kind === 'move' ? '자리 잡기' : shotName(CR.hits + 1),
     title,
-    chips: dec.info,
+    chips,
     mp: !!dec.mult,
   });
   showQ(i, title, !!dec.mult);

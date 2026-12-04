@@ -141,6 +141,7 @@
   }
 }
 .hero {
+  padding-block: 32px;
   text-align: center;
   position: relative;
   overflow: hidden;
