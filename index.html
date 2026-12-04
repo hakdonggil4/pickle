@@ -193,11 +193,14 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #hint { align-self: center; border-radius: 999px; padding: 8px 15px; font-size: 13px; font-weight: 600; text-align: center; animation: rise .4s var(--spring); }
 #hint.warn { animation: shake .4s; color: #fff; }
 #shots { display: flex; flex-direction: column; gap: 8px; animation: rise .5s var(--spring); } /* both를 쓰면 끝난 뒤에도 안쪽 유리 블러가 꺼진다 */
-/* 두 줄 — 위 플랫, 아래 커트. 기본값이 없어서 누를 때마다 회전도 같이 고른다 */
+/* 위 줄 = 회전(직선 · 커트, 기본값 없음), 아래 줄 = 세기 약 · 중 · 강(왼쪽 → 오른쪽). 회전을 골라야 세기가 켜진다 */
 #pows { display: flex; flex-direction: column; gap: 8px; }
-#pows .row { display: flex; gap: 8px; }
-#pows .lb { flex: none; width: 52px; display: grid; place-content: center; text-align: center; line-height: 1.25; border-radius: 14px; background: rgba(0,0,0,.5); font-size: 13px; font-weight: 900; color: #fff; }
-#pows .lb small { display: block; font-size: 10px; font-weight: 700; color: var(--text2); }
+#pows .spin, #pows .bar { display: flex; gap: 8px; }
+#pows .spin button { min-height: 46px; flex-direction: row; gap: 6px; }
+#pows .spin .on { background: var(--accent); color: var(--accent-ink); } #pows .spin .on small { color: rgba(0,0,0,.62); }
+#pows .bar.wait button { opacity: .38; }
+#pows .bar i { align-self: stretch; height: 4px; margin: 5px 12px 0; border-radius: 2px; background: linear-gradient(90deg, #fff calc(var(--w) * 100%), rgba(255,255,255,.16) 0); }
+#pows .lock { opacity: .45; } #pows .lock b { text-decoration: line-through; } #pows .lock i { visibility: hidden; }
 #pows button { flex: 1; min-height: 58px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
 #pows b { font-size: 20px; font-weight: 900; }
 #pows small { font-size: 12px; font-weight: 700; color: var(--text2); }
@@ -367,7 +370,7 @@ details[open] > :not(summary) { animation: rise .45s var(--spring); }
     <div id="bottom">
       <div id="hint" class="glass" hidden></div>
       <div id="shots" hidden>
-        <div id="pows" role="group" aria-label="회전과 세기 — 누르면 바로 쳐요"></div>
+        <div id="pows" role="group" aria-label="회전(직선 · 커트)과 세기(약 · 중 · 강) — 세기를 누르면 바로 쳐요"></div>
       </div>
     </div>
     <div class="flash"></div>
@@ -785,23 +788,23 @@ function formation(R) {
 const DEC = [
   { r: 0, kind: 'shot', cap: '상대 서브가 왔어요. 어디로 리턴할까요?', info: ['한 번 튄 뒤 쳐요(투 바운스)', '상대 둘 다 베이스라인', '공 높이: 무릎'] },
   { r: 0, kind: 'move', cap: '리턴을 보냈어요. 어디에 설까요?', info: ['키친 밖 밝은 곳을 탭', '파트너는 키친 라인', '리턴 팀은 바로 올라가도 돼요'] },
-  { r: 0, kind: 'shot', cap: '딩크가 내 앞으로 왔어요', info: ['공 높이: 발목', '네 명 모두 키친 라인', '낮은 공은 강하게 치면 떠요'] },
+  { r: 0, kind: 'shot', cap: '딩크가 내 앞으로 왔어요', info: ['공 높이: 발목', '네 명 모두 키친 라인', '낮은 공은 강하게 못 쳐요 — 네트에 걸려요'] },
   { r: 0, kind: 'shot', cap: () => (DEC[2].last ? REPLY[myKind(DEC[2].last)].say : '상대가 받아쳤어요'), info: ['공 높이는 아래 안내에', '상대는 키친 라인', '스피드업할까요, 또 딩크할까요?'] },
-  { r: 0, kind: 'hands', cap: '상대가 몸쪽으로 빠르게 쳤어요!', info: ['공 높이: 가슴', '약하게 = 막기 · 리셋', '강하게 = 맞받아치기 · 몸쪽을 노려요'] },
+  { r: 0, kind: 'hands', cap: '상대가 몸쪽으로 빠르게 쳤어요!', info: ['공 높이: 가슴', '약 = 막기 · 리셋', '중 · 강 = 맞받아치기 · 몸쪽을 노려요'] },
   { r: 0, kind: 'hands', cap: '또 와요 — 더 빠르게!', info: ['공 높이: 어깨', '손싸움 2번째'] },
   { r: 0, kind: 'hands', cap: '마지막 한 번!', info: ['공 높이: 가슴', '손싸움 3번째'] },
   { r: 1, kind: 'serve', cap: '내 서브예요. 대각선 칸으로 넣어요', info: ['키친 너머 대각선 칸에 넣어야 인', '상대 리턴 선수: 베이스라인', '언더핸드로 허리 아래에서 쳐요'] },
   { r: 1, kind: 'shot', cap: '리턴이 깊게 왔어요. 3구째를 칠 차례예요', info: ['한 번 튄 뒤 쳐요(투 바운스)', '상대 둘 다 키친 라인', '공 높이: 무릎'] },
   { r: 1, kind: 'move', cap: '공을 보냈어요. 어디에 설까요?', info: ['키친 밖 밝은 곳을 탭', '앞 · 중간 · 뒤', '탭한 곳으로 달려가요'] },
-  { r: 1, kind: 'shot', scene: 'lob', cap: '로브가 머리 위로 넘어가요', info: ['강하게 = 뒤로 뛰어 오버헤드', '약하게 = 튀긴 뒤 허리 높이에서', '상대: 키친 라인'], view: [-3.5, -7.8, 3.5, 6.9] },
+  { r: 1, kind: 'shot', scene: 'lob', cap: '로브가 머리 위로 넘어가요', info: ['중 · 강 = 뒤로 뛰어 오버헤드', '약 = 튀긴 뒤 허리 높이에서', '상대: 키친 라인'], view: [-3.5, -7.8, 3.5, 6.9] },
   { r: 1, kind: 'move', cap: '공을 보냈어요. 이번엔 어디에 설까요?', info: ['키친 밖 밝은 곳을 탭', '앞 · 중간 · 뒤', '탭한 곳으로 달려가요'] },
-  { r: 1, kind: 'shot', scene: 'wide', cap: '공이 사이드라인 밖으로 크게 빠져요', info: ['공 높이: 무릎', '같은 쪽으로 강하게 = 기둥 돌려 치기(ATP)', '상대: 키친 라인'], view: [-3.4, -7.7, 4.8, 3.4] },
+  { r: 1, kind: 'shot', scene: 'wide', cap: '공이 사이드라인 밖으로 크게 빠져요', info: ['공 높이: 무릎', '같은 쪽으로 중 · 강 = 기둥 돌려 치기(ATP)', '상대: 키친 라인'], view: [-3.4, -7.7, 4.8, 3.4] },
   { r: 1, kind: 'shot', mult: 1.5, cap: '끝낼 기회예요! 공이 높게 떴어요', info: ['공 높이: 머리 위', '상대 둘 다 키친 라인', '점수 1.5배'] },
 ];
 const HINT = {
-  serve: '대각선 서비스 칸(키친 너머)을 탭하고 세기를 고르면 바로 쳐요',
-  shot: '보낼 곳을 탭하고 세기를 고르면 바로 쳐요',
-  hands: '보낼 곳을 탭하고 막을지 맞받을지 골라요',
+  serve: '어디로 넣을까요? 대각선 서비스 칸(키친 너머)을 탭해요',
+  shot: '어디로 보낼까요? 상대 코트를 탭해요',
+  hands: '어디로 보낼까요? 상대 코트를 탭해요',
   move: '설 곳을 탭하면 거기로 달려가요',
 };
 $('#prog').innerHTML = DEC.map((d, i) => `<i class="${i && d.r !== DEC[i - 1].r ? 'gap' : ''}"></i>`).join('');
@@ -840,9 +843,9 @@ function overNet(a, b, h) { // 네트를 지날 때 높이가 모자라면 아�
   const k = a.z / (a.z - b.z), y = a.y + (b.y - a.y) * k + 4 * h * k * (1 - k), need = NET + .12;
   return y >= need ? h : h + (need - y) / (4 * k * (1 - k));
 }
-const flight = (dec, a, p, cut, pop, tags, atp) => { const f = flight0(dec, a, p, cut, pop, tags, atp); return atp ? f : { ...f, h: overNet(B, { x: a.x, y: f.y ?? .09, z: a.z }, f.h) }; };
-function flight0(dec, a, p, cut, pop, tags, atp) {
-  const curve = cut ? { x: (B.x + a.x) / 2 + (p < .5 ? .7 : -.5), z: (B.z + a.z) / 2 } : null; // 커트는 옆으로 휜다
+const flight = (dec, a, p, cut, pop, tags, atp, from = B) => { const f = flight0(dec, a, p, cut, pop, tags, atp, from); return atp ? f : { ...f, h: overNet(from, { x: a.x, y: f.y ?? .09, z: a.z }, f.h) }; };
+function flight0(dec, a, p, cut, pop, tags, atp, from) {
+  const curve = cut ? { x: (from.x + a.x) / 2 + (p < .5 ? .7 : -.5), z: (from.z + a.z) / 2 } : null; // 커트는 옆으로 휜다
   if (pop) return { h: 1.6, ms: 1400 }; // 높게 떠서 천천히 — 상대 찬스(착지는 popTo)
   if (dec.kind === 'hands') return p < .5 ? { h: .45, ms: 850, y: .09, via: curve } : { h: .1, ms: Math.round(560 - 200 * p), y: 1.0, via: curve }; // 막기 = 낮게 떨군다 · 맞받기 = 몸 높이로 빠르게
   if (atp) return { h: .1, ms: 900, via: { x: 4.3, z: -.2 } };
@@ -881,8 +884,8 @@ const SHORT = [['pop', '공이 떴어요'], ['lob', '로브!'], ['body', '몸쪽
   ['line', '라인에 붙였어요!'], ['kitchen', '키친에 툭'], ['deep', '깊게!'], ['transition', '중간으로']];
 const shortText = (tags) => (SHORT.find(([t]) => tags.includes(t)) || [, '넘어갔어요'])[1];
 
-// ===== 입력 — 코트 탭으로 겨누고 · 힘 막대 · 플랫/커트 =====
-let phase = null, aim = null, onAim = null, onFire = null, cur = 0, CR = null;
+// ===== 입력 — ① 보낼 곳 탭 → ② 직선 / 커트 → ③ 세기 약 · 중 · 강 =====
+let phase = null, aim = null, spin = null, onAim = null, onFire = null, cur = 0, CR = null;
 svg.addEventListener('pointerdown', (e) => {
   if (phase === 'auto') { skipTap(); return; }
   if (!phase) return;
@@ -904,40 +907,53 @@ function aimAt(p, up) {
   }
   if (!validShot(p.x, p.z, dec)) { if (up) { setHint(dec.kind === 'serve' ? '서브는 대각선 칸(키친 너머)에만 넣을 수 있어요' : '상대 코트 안을 탭해 주세요', true); badMark(p); buzz(10); } return; }
   aim = p; showMark(p.x, p.z, 'aim', !up);
-  if (phase === 'aim') { showPower(); if (up) { shots.classList.remove('off'); setHint(`${dec.scene === 'lob' ? '' : `공 높이: ${hName(B.y)} · `}세기를 누르면 바로 쳐요${cur < TUTOR ? '. 흰 테 버튼은 공이 떠요' : ''}`); } }
+  if (phase === 'aim') { showPower(); if (up) { shots.classList.remove('off'); setHint(stepHint()); } }
   if (up) { buzz(10); }
 }
-// 세기 버튼 — 플랫 줄 · 커트 줄, 누르면 바로 친다. 연습(Q1~Q3)에서만 버튼마다 그 세기로 치면 어떻게 되는지(안전 · 뜬다) 보여 준다.
-// 표시가 계속 있으면 취향이 아니라 「힌트를 따르는지」를 재게 된다. ATP는 그 자리를 고른 것부터가 선택이라 늘 보여 준다
-const POW = {
-  base: [['약하게', '', .25], ['강하게', '', .75]], // 중간은 없다 — 고르기 쉽고, D/K가 반반으로 흐려지지 않는다
-  hands: [['약하게', '막기', .3], ['강하게', '맞받기', .8]], // 50% 미만 = 막기
-  lob: [['약하게', '튀긴 뒤 쳐요', .3], ['강하게', '오버헤드', .85]], // 50% 이상 = 오버헤드
-};
+// 세기 — 왼쪽 약 → 오른쪽 강. 0.5 이상이면 「세게」(드라이브 · 맞받기 · 오버헤드)로 친다
+// 연습(Q1~Q3)에서만 세기마다 안전 · 뜬다를 보여 준다 — 계속 보이면 취향이 아니라 「힌트를 따르는지」를 재게 된다. ATP · 네트(못 고름)는 늘 보인다
+const LV = [['약', .15], ['중', .5], ['강', .85]];
+const LV_SUB = { hands: ['막기', '맞받기', '세게 맞받기'], lob: ['튀긴 뒤', '오버헤드', '스매시'] };
 const TUTOR = 3; // Q1~Q3 = 연습
+// 네트보다 낮은 공을 네트 가까이(4.5m 안)에서 강하게 치면 네트에 걸린다 — 강은 못 고른다.
+// 서브(언더핸드로 올려 친다) · ATP(기둥 바깥이라 네트를 안 넘는다)는 예외. 베이스라인 쪽은 높게 그려 넘길 수 있어 드라이브가 된다
+const netLock = (dec, a, p) => p > .6 && dec.kind !== 'serve' && !isATP(dec, a, p) && contactH(dec, p) < NET && B.z < 4.5;
+function stepHint() {
+  const h = DEC[cur].scene === 'lob' ? '' : `공 높이: ${hName(B.y)} · `;
+  if (spin == null) return `${h}어떻게 칠까요? 직선이나 커트를 골라요`;
+  if (aim && netLock(DEC[cur], aim, LV[2][1])) return `${h}낮은 공이라 강은 네트에 걸려요`;
+  return `${h}얼마나 세게 칠까요? 누르면 바로 쳐요${cur < TUTOR ? '. 흰 테는 공이 떠요' : ''}`;
+}
 function showPower() {
-  const dec = DEC[cur], set = POW[dec.kind === 'hands' ? 'hands' : dec.scene === 'lob' ? 'lob' : 'base'], tutor = cur < TUTOR && !!aim;
-  powsEl.innerHTML = [[false, '플랫', '똑바로'], [true, '커트', '깎아서']].map(([c, lb, lbs]) => `<div class="row"><span class="lb">${lb}<small>${lbs}</small></span>${set.map(([name, sub, p]) => {
-    const atp = !!aim && isATP(dec, aim, p), over = tutor && !atp && isPop(dec, aim, p, c);
-    return `<button type="button" class="glass ${atp || (tutor && !over) ? 'safe' : over ? 'over' : ''}" data-p="${p}" data-cut="${+c}"><b>${name}</b><small>${atp ? 'ATP!' : over ? '떠요' : sub}</small></button>`;
-  }).join('')}</div>`).join('');
+  const dec = DEC[cur], sub = LV_SUB[dec.kind === 'hands' ? 'hands' : dec.scene === 'lob' ? 'lob' : ''] || [], tutor = cur < TUTOR && !!aim && spin != null;
+  const spinRow = [[false, '직선', '플랫'], [true, '커트', '깎아 치기']].map(([c, lb, s]) => `<button type="button" class="glass${spin === c ? ' on' : ''}" data-cut="${+c}" aria-pressed="${spin === c}"><b>${lb}</b><small>${s}</small></button>`).join('');
+  const bar = LV.map(([lb, p], i) => {
+    const lock = !!aim && netLock(dec, aim, p), atp = !!aim && !lock && isATP(dec, aim, p), over = tutor && !lock && !atp && isPop(dec, aim, p, spin);
+    return `<button type="button" class="glass ${lock ? 'lock' : atp || (tutor && !over) ? 'safe' : over ? 'over' : ''}" data-p="${p}"><b>${lb}</b><small>${lock ? '네트에 걸려요' : atp ? 'ATP!' : over ? '떠요' : sub[i] || ''}</small><i style="--w:${(i + 1) / 3}"></i></button>`;
+  }).join('');
+  powsEl.innerHTML = `<div class="spin">${spinRow}</div><div class="bar${spin == null ? ' wait' : ''}">${bar}</div>`;
   if (!aim || phase !== 'aim') return;
-  const tags = classify(aim.x, aim.z, aim.body, dec, shotOf(.5, false), oppPos()), f = flight(dec, aim, .5, false, false, tags, false); // 점선은 방향 보기용(플랫 · 가운데 세기)
-  drawTraj(B, { x: aim.x, y: f.y ?? .09, z: aim.z }, f.h, f.via); trajEl.classList.remove('over');
+  // 점선 = 고른 회전 · 중 세기. 로브 · 와이드는 달려가서 칠 자리에서, ATP면 기둥 바깥으로
+  const c = !!spin, atp = isATP(dec, aim, .5), from = dec.scene ? runSpot(dec, .5, atp).hit : B;
+  const tags = classify(aim.x, aim.z, aim.body, dec, shotOf(.5, c), oppPos()), f = flight(dec, aim, .5, c, false, tags, atp, from);
+  drawTraj(from, { x: aim.x, y: f.y ?? .09, z: aim.z }, f.h, f.via); trajEl.classList.remove('over');
 }
 powsEl.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b || phase !== 'aim') return;
   if (!aim) { setHint('먼저 보낼 곳을 탭해 주세요', true); buzz(10); return; }
-  const p = +b.dataset.p;
+  if (b.dataset.cut != null) { spin = b.dataset.cut === '1'; buzz(10); showPower(); setHint(stepHint()); return; } // ② 회전
+  if (spin == null) { setHint('먼저 직선이나 커트를 골라요', true); buzz(10); return; }
+  if (b.classList.contains('lock')) { setHint('낮은 공이라 강하게 치면 네트에 걸려요. 약이나 중으로 쳐요', true); buzz([20, 30, 20]); return; }
+  const p = +b.dataset.p; // ③ 세기 — 누르면 바로 친다
   b.classList.add('fire'); buzz(15);
   setAng(PL.me, (15 + 65 * p) * sgn(PL.me)); // 세기만큼 패들을 뒤로 뺐다가
-  onFire?.({ p, cut: b.dataset.cut === '1' });
+  onFire?.({ p, cut: spin });
 });
-// PC 키보드 — 방향키로 착지 표시, 숫자 = 버튼 순서(1 · 2 플랫 줄, 3 · 4 커트 줄, 바로 친다), Enter 이동 확인
+// PC 키보드 — 방향키로 착지 표시, Q · W = 직선 · 커트, 1 · 2 · 3 = 약 · 중 · 강(바로 친다), Enter 이동 확인
 addEventListener('keydown', (e) => {
   if (!phase || phase === 'auto' || e.repeat) return;
-  if (phase === 'aim' && /^[1-4]$/.test(e.key)) $$('button', powsEl)[+e.key - 1]?.click();
+  if (phase === 'aim') { const k = e.key.toLowerCase(), i = 'qw'.indexOf(k); if (k && i >= 0) $$('.spin button', powsEl)[i]?.click(); else if (/^[1-3]$/.test(k)) $$('.bar button', powsEl)[+k - 1]?.click(); }
   const step = { ArrowLeft: [-.3, 0], ArrowRight: [.3, 0], ArrowUp: [0, -.3], ArrowDown: [0, .3] }[e.key];
   if (step) {
     e.preventDefault();
@@ -1087,7 +1103,7 @@ async function runDecision(i) {
   phase = 'auto'; hideBottom(); qcard.hidden = true;
 }
 async function doShot(dec, i) {
-  phase = 'aim'; showZone(dec.kind);
+  spin = null; phase = 'aim'; showZone(dec.kind);
   if (dec.kind === 'serve') { const [gx, gy] = project(-1.5, 0, -4.6); guide.style.left = gx + 'px'; guide.style.top = gy + 'px'; guide.hidden = false; }
   const { p, cut: c } = await new Promise((r) => { onFire = r; });
   onFire = null; phase = 'auto'; guide.hidden = true;
@@ -1116,8 +1132,8 @@ async function doShot(dec, i) {
   else if (dec.scene === 'lob' && p >= .5) await toast('스매시!', '오버헤드로 내리꽂았어요', 1000, 'good big');
   await wait(500);
 }
-async function doHands(dec) { // 손싸움도 샷처럼 — 탭으로 겨누고 플랫 · 커트 줄의 막기 / 맞받기
-  phase = 'aim'; showZone('shot');
+async function doHands(dec) { // 손싸움도 샷처럼 — 탭으로 겨누고 직선 · 커트 → 약(막기) · 중 · 강(맞받기)
+  spin = null; phase = 'aim'; showZone('shot');
   const { p, cut: c } = await new Promise((r) => { onFire = r; });
   onFire = null; phase = 'auto'; hideBottom();
   const opp = oppPos(), block = p < .5; // 약하게 = 막기 · 리셋, 세게 = 맞받아치기
@@ -1135,10 +1151,13 @@ async function doHands(dec) { // 손싸움도 샷처럼 — 탭으로 겨누고 
   await wait(250);
 }
 // 로브 · 와이드 — 힘 · 방향에 따라 달려가 치는 자리와 높이가 다르다
-async function runTo(dec, p, atp) {
-  const me = PL.me, a = { x: B.x, y: B.y, z: B.z }, lob = dec.scene === 'lob', over = lob && p >= .5;
+function runSpot(dec, p, atp) { // 달려갈 자리(go)와 치는 점(hit)
+  const lob = dec.scene === 'lob', over = lob && p >= .5;
   const [go, hy] = lob ? (over ? [[.75, 3.75], 2.3] : [[.7, 6.1], .8]) : atp ? [[3.95, 2.1], .35] : aim.x < 0 ? [[3.25, 2.1], .4] : [[3.7, 2.45], .45];
-  const hit = { x: go[0] + padX(me), y: hy, z: go[1] - .14 * PS };
+  return { go, hit: { x: go[0] + padX(PL.me), y: hy, z: go[1] - .14 * PS } };
+}
+async function runTo(dec, p, atp) {
+  const me = PL.me, a = { x: B.x, y: B.y, z: B.z }, lob = dec.scene === 'lob', over = lob && p >= .5, { go, hit } = runSpot(dec, p, atp);
   camTo(dec.view, 600);
   if (lob && !over) { // 튀기고 친다 — 공이 떨어지는 동안 뒤로 달려간다
     const bp = { x: 1.0, y: .09, z: 5.3 };
@@ -1282,7 +1301,7 @@ function showReport() {
     <div class="card glass rv"><h4>내 타구 지도</h4><div class="map">${courtMap()}</div>
       <div class="legend"><span><i style="background:#c6ff1a"></i>보낸 곳</span><span><i style="background:#fff"></i>이동한 곳</span></div></div>
     <div class="card glass rv"><h4>기록</h4><div class="stats4">
-      <div><small>강하게 친 비율</small><b>${frac(hard, S.shots.length)}</b></div>
+      <div><small>중 · 강으로 친 비율</small><b>${frac(hard, S.shots.length)}</b></div>
       <div><small>커트 쓴 비율</small><b>${frac(spin, S.shots.length)}</b></div>
       <div><small>네트 전진</small><b>${frac(fwdN, S.moves.length)}</b></div>
       <div><small>손싸움</small><b>${S.hands.length}번 중 ${ctr}번 맞받기</b></div></div></div>
