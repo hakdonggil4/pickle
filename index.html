@@ -210,6 +210,8 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 @keyframes flash { from { opacity: 1; } to { opacity: 0; } }
 .fl { position: absolute; transform: translate(-50%, -100%); padding: 4px 11px; border-radius: 999px; font-size: 15px; font-weight: 900; white-space: nowrap; color: #fff;
   background: rgba(0,0,0,.45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.25); animation: floatUp 1.35s var(--ease) forwards; }
+.fl.hot { font-size: 21px; padding: 6px 15px; background: rgba(0,0,0,.72); border: 2px solid #fff; } /* 상대가 세게 친 공 */
+.fl.soft { font-size: 13px; color: #cfcfcf; } /* 약하게 친 공 */
 @keyframes floatUp { 0% { transform: translate(-50%, -60%) scale(.6); opacity: 0; } 18% { transform: translate(-50%, -120%) scale(1.06); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(-50%, -230%) scale(1); opacity: 0; } }
 .tapr { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 2px solid rgba(255,255,255,.9); animation: tapr .5s var(--ease) forwards; }
 @keyframes tapr { to { transform: scale(4); opacity: 0; } }
@@ -310,11 +312,6 @@ details[open] > :not(summary) { animation: rise .45s var(--spring); }
 .mate .tp { font-weight: 900; color: var(--accent); }
 .quote { font-size: 13px; color: var(--text2); margin: 8px 0 0; line-height: 1.55; }
 .tip { font-size: 13px; background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px 10px; margin-top: 8px; }
-.tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: rgba(255,255,255,.08); border-radius: 14px; padding: 4px; margin-bottom: 10px; }
-.tabs .ind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 11px; background: var(--accent); transition: transform .45s var(--spring); }
-.tabs[data-on="map"] .ind { transform: translateX(100%); }
-.tabs button { min-height: 38px; background: none; font-size: 14px; font-weight: 700; color: var(--text2); z-index: 1; transition: color .3s; }
-.tabs button[aria-pressed="true"] { color: var(--accent-ink); }
 #result { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
 #actions { position: absolute; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom) + 10px); display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px; padding: 8px; border-radius: 24px; animation: rise .6s var(--spring) both; }
 #actions .ghost { background: rgba(255,255,255,.12); font-weight: 800; }
@@ -693,9 +690,9 @@ function footprint(x, z, n) {
     setTimeout(() => tween(400, (k) => m.setAttribute('opacity', (.75 * (1 - k)).toFixed(2))).then(() => m.remove()), 1400);
   }, n * 60);
 }
-function floatAt(x, z, text, color) {
+function floatAt(x, z, text, color, cls = '') {
   const [sx, sy] = project(x, 0, z), e = document.createElement('div');
-  e.className = 'fl'; e.textContent = text; if (color) e.style.color = color;
+  e.className = 'fl ' + cls; e.textContent = text; if (color) e.style.color = color;
   e.style.left = sx + 'px'; e.style.top = sy + 'px'; fxl.append(e); setTimeout(() => e.remove(), 1400);
 }
 function tapRipple(cx, cy) {
@@ -831,7 +828,7 @@ const DEC = [
   { r: 0, kind: 'shot', cap: '상대 서브가 왔어요. 어디로 리턴할까요?', info: ['한 번 튄 뒤 쳐요(투 바운스)', '상대 둘 다 베이스라인', '공 높이: 무릎'] },
   { r: 0, kind: 'move', cap: '리턴을 보냈어요. 어디에 설까요?', info: ['키친 밖 밝은 곳을 탭', '파트너는 키친 라인', '리턴 팀은 바로 올라가도 돼요'] },
   { r: 0, kind: 'shot', cap: '딩크가 내 앞으로 왔어요', info: ['공 높이: 발목', '네 명 모두 키친 라인', '낮은 공은 강하게 못 쳐요 — 네트에 걸려요'] },
-  { r: 0, kind: 'shot', cap: () => (DEC[2].last ? REPLY[myKind(DEC[2].last)].say : '상대가 받아쳤어요'), info: ['공 높이는 아래 안내에', '상대는 키친 라인', '스피드업할까요, 또 딩크할까요?'] },
+  { r: 0, kind: 'shot', cap: '상대가 받아쳤어요', info: ['공 높이', '상대는 키친 라인', '스피드업할까요, 또 딩크할까요?'] },
   { r: 0, kind: 'hands', cap: '상대가 몸쪽으로 빠르게 쳤어요!', info: ['공 높이: 가슴', '약 = 막기 · 리셋', '중 · 강 = 맞받아치기 · 몸쪽을 노려요'] },
   { r: 0, kind: 'hands', cap: '또 와요 — 더 빠르게!', info: ['공 높이: 어깨', '손싸움 2번째'] },
   { r: 0, kind: 'hands', cap: '마지막 한 번!', info: ['공 높이: 가슴', '손싸움 3번째'] },
@@ -1086,10 +1083,14 @@ async function aiHit(st) {
   camTo(REG.full, 500);
   await reach(p);
   B.held = null;
+  const hard = (st.ms || 1100) <= 800 && (st.h ?? 1) <= .3; // 빠르고 낮게 깔린 공 = 세게 친 공
+  if (p.team !== 'us') CR.inc = { say: st.say, hard, mod: !!st.mod }; // 다음 내 차례 카드가 이 공을 그대로 보여 준다
   await swing(p);
-  burst(B.x, B.z - B.y * HK); buzz(8);
+  if (hard) impact(true, B); else { burst(B.x, B.z - B.y * HK); buzz(8); }
   addHit(p);
-  if (st.tag) floatAt(p.x, p.z - 1.1, st.tag, '#d0d0d0');
+  const tag = st.tag || (hard ? '빠른 공!' : '');
+  if (tag) floatAt(p.x, p.z - 1.1, tag, '', hard ? 'hot' : 'soft');
+  if (st.tag === '스매시!') toast('스매시!', '상대가 세게 내리쳐요', 700, 'bad big');
   const stop = { x: st.stop[0], z: st.stop[1], y: st.stop[2] ?? .6 }, ms = st.ms || 1100;
   const runs = Object.entries(st.run || {}).map(([k, pos]) => walk(PL[k], pos, ms * .9));
   if (st.rcv) runs.push(walk(PL[st.rcv], clampSide(PL[st.rcv], standFor(PL[st.rcv], stop)), ms * .85));
@@ -1138,12 +1139,12 @@ function reply(st) {
   if (st.fixed || CR.hits <= 1) return st; // 흐름을 잡는 공(손싸움 시작 · 끝낼 기회)과 서브 리턴은 대본 그대로 — 리턴은 높게 넘어와 꼭 한 번 튄다(투 바운스)
   const r = REPLY[myKind(CR.last)], [sx, sz, sy] = st.stop;
   const bounce = r.low ? st.bounce || [sx * .9, sz - .85] : r.sp < 1 ? undefined : st.bounce;
-  return { ...st, say: r.say, tag: r.tag, stop: [sx, sz, r.y ?? sy], h: r.h, ms: Math.round((st.ms || 1100) * r.sp), bounce };
+  return { ...st, say: r.say, tag: r.tag, stop: [sx, sz, r.y ?? sy], h: r.h, ms: Math.round((st.ms || 1100) * r.sp), bounce, mod: true };
 }
 
 // ===== 랠리 시작 — 점수판 · 서브 대형. 설명 카드 없이 바로 이어진다 =====
 async function intro(R, ri) {
-  CR = R; R.hits = 0; R.last = null; R.fresh = false;
+  CR = R; R.hits = 0; R.last = null; R.fresh = false; R.inc = null;
   phase = 'auto'; speed = 1; turnEl.hidden = true; subEl.hidden = qcard.hidden = true; hideBottom(); hideAim(); showBall(false);
   $('.hits', turnEl).innerHTML = '';
   setScore(R.call, R.serve);
@@ -1164,8 +1165,11 @@ async function intro(R, ri) {
 async function runDecision(i) {
   cur = i; const dec = DEC[i]; speed = 1; aim = null; setProg(i);
   phase = 'auto'; hideBottom(); hideAim();
-  const title = typeof dec.cap === 'function' ? dec.cap() : dec.cap;
-  setTurn('me', { no: dec.kind === 'move' ? '자리 잡기' : shotName(CR.hits + 1), title, chips: dec.info, mp: !!dec.mult });
+  const inc = CR.inc, title = inc?.mod ? inc.say : dec.cap; // 대응표로 바뀐 공이면 실제로 온 공 문구
+  const chips = dec.kind === 'shot' || dec.kind === 'hands'
+    ? [...(inc ? [inc.hard ? '빠른 공' : '느린 공'] : []), ...dec.info.map((c) => (c.startsWith('공 높이') ? `공 높이: ${hName(B.y)}` : c))]
+    : dec.info;
+  setTurn('me', { no: dec.kind === 'move' ? '자리 잡기' : shotName(CR.hits + 1), title, chips, mp: !!dec.mult });
   showQ(i, title, !!dec.mult);
   const reg = () => (dec.kind === 'move' ? REG.move : aimReg());
   await camTo(dec.kind === 'move' ? REG.move : dec.view || REG.full, 600); // 먼저 상황 전체를 보고
@@ -1529,21 +1533,10 @@ function showResult(preview) { // preview — F9 상자에서 고른 유형(모�
       <div class="mate"><img src="pick_assets/animals/${enKey}.webp" alt="${ANIMAL[enKey][0]}" onerror="this.style.visibility='hidden'"><div class="tp">${showCode(enKey)} · ${enemy.nick} - <span class="an">${ANIMAL[enKey][0]}</span></div></div>
       <p class="quote">${en.used.map((x) => `내 센 성향 <b style="color:var(--text)">${MEAN[x.letter]}(${x.letter}) ${x.pct}%</b>를 노려요 — ${RULE[x.letter].how}`).join('<br>')}</p>
     </div>
-    <div class="card glass rv">
-      <div class="tabs" data-on="radar"><i class="ind"></i><button type="button" aria-pressed="true" data-tab="radar">레이더 차트</button><button type="button" aria-pressed="false" data-tab="map">내 타구 지도</button></div>
-      <div data-pane="radar" style="display:flex;justify-content:center">${radar(['D', 'K', 'S', 'Q', 'N'].map(pctOf), ['파워', '컨트롤', '스핀', '손 스피드', '전진'], { size: 200, max: 100, color: 'var(--accent)', delay: 0 })}</div>
-      <div data-pane="map" class="map" hidden>${courtMap()}</div>
-    </div>`;
+    <div class="card glass rv"><h4>내 타구 지도</h4><div class="map">${courtMap()}</div></div>`;
   rs.hidden = false; rs.scrollTop = 0; $('#actions').hidden = false;
   reveal(rs);
   setTimeout(() => { $$('.duo i', rs).forEach((f) => { f.style.width = f.dataset.w + '%'; }); $$('[data-count]', rs).forEach((e, i) => setTimeout(() => countUp(e, +e.dataset.count), 500 + i * 80)); }, 60);
-  const tabs = $('.tabs', rs);
-  tabs.onclick = (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    tabs.dataset.on = b.dataset.tab;
-    $$('.tabs button', rs).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    $$('[data-pane]', rs).forEach((p) => { p.hidden = p.dataset.pane !== b.dataset.tab; });
-  };
   }
 
 // 저장 · 공유 · 다시 치기 — 공유 이미지는 1080 × 1350(4:5, 11장)
