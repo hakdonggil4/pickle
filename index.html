@@ -1472,7 +1472,7 @@ function radar(vals, labels, { size = 170, ideal: idl, max = 10, color = 'var(--
   });
   return s + '</svg>';
 }
-const spec = (p) => `${p.shape}${p.mm ? ` · ${p.mm}mm` : ''} · 약 ${p.w}oz`;
+const spec = (p) => `${p.shape}${p.mm ? ` · ${p.mm}mm` : ''} · 약 ${Math.round(p.w * 28.35)}g`; // 무게는 g으로(1oz = 28.35g)
 const img = (p) => `<img src="${IMG}${p.img}" alt="${p.n}" loading="lazy" onerror="this.style.visibility='hidden'">`;
 
 function countUp(e, to, ms = 1000) {
