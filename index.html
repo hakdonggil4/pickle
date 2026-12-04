@@ -259,7 +259,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .hero .ani::before { content: ''; position: absolute; left: 50%; bottom: 4px; width: 72%; height: 36px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(198,255,26,.3), transparent); }
 .hero .ani img { position: relative; max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 10px 16px rgba(0,0,0,.55)); animation: hop .8s var(--spring) both; }
 @keyframes hop { from { transform: translateY(18px) scale(.85); opacity: 0; } }
-.nick .sep { margin: 0 .25em; color: var(--text3); } .nick .an { color: var(--accent); } /* 별명 - 동물 — 동물 이름만 라임 */
+.nick .sep { margin: 0 .25em; color: var(--text3); } /* 별명 - 동물 — 둘 다 흰색 */
 .beast-say { margin: 8px auto 0; max-width: 300px; color: var(--text2); font-size: 14px; line-height: 1.55; word-break: keep-all; }
 .duo { position: relative; display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
 .duo::before { content: ''; position: absolute; left: 50%; top: -6px; bottom: -6px; width: 2px; margin-left: -1px; border-radius: 2px; background: rgba(255,255,255,.75); z-index: 1; }
@@ -1567,9 +1567,9 @@ function card(withPic) { // 위에서부터 동물 · 유형 · 별명 - 동물 
   g.textAlign = 'center';
   g.fillStyle = 'rgba(255,255,255,.72)'; g.font = `600 34px ${F}`; g.fillText('내 피클볼 유형', 540, 418);
   g.fillStyle = '#c6ff1a'; g.font = `900 150px ${F}`; g.fillText(RESULT.code, 540, 562);
-  // 별명 - 동물 — 세 조각을 이어 가운데 맞춤, 동물 이름만 라임
+  // 별명 - 동물 — 세 조각을 이어 가운데 맞춤, 별명 · 동물 둘 다 흰색
   g.font = `900 54px ${F}`; g.textAlign = 'left';
-  const parts = [[RESULT.t.nick, '#fff'], [' - ', 'rgba(255,255,255,.4)'], [RESULT.an[0], '#c6ff1a']];
+  const parts = [[RESULT.t.nick, '#fff'], [' - ', 'rgba(255,255,255,.4)'], [RESULT.an[0], '#fff']];
   let nx = 540 - parts.reduce((s, [t]) => s + g.measureText(t).width, 0) / 2;
   for (const [t, col] of parts) { g.fillStyle = col; g.fillText(t, nx, 640); nx += g.measureText(t).width; }
   // 동물 설명 — 낱말 단위로 줄바꿈
