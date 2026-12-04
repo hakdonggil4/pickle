@@ -31,8 +31,10 @@ $('.grid', peek).onclick = (e) => {
   });
 };
 $('.x', peek).onclick = () => peek.close();
+const togglePeek = () => (peek.open ? peek.close() : peek.showModal());
+$('#peekBtn').onclick = togglePeek;
 addEventListener('keydown', (e) => {
   if (e.key !== 'F9') return;
   e.preventDefault();
-  peek.open ? peek.close() : peek.showModal();
+  togglePeek();
 });

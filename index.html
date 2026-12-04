@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
@@ -81,6 +81,14 @@
       </div>
       <div id="rotate">세로로 돌려 주세요</div>
 
+      <button type="button" id="peekBtn" class="glass" aria-label="결과 미리 보기">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <rect x="3" y="3" width="6" height="6" rx="1.5" />
+          <rect x="11" y="3" width="6" height="6" rx="1.5" />
+          <rect x="3" y="11" width="6" height="6" rx="1.5" />
+          <rect x="11" y="11" width="6" height="6" rx="1.5" />
+        </svg>
+      </button>
       <dialog id="peek" aria-label="결과 미리 보기">
         <div class="head"><h3>결과 미리 보기</h3><button type="button" class="x">닫기</button></div>
         <p class="sub">F9로 열고 닫아요. 누르면 그 유형 결과 화면으로 가요(모든 축 70%)</p>
