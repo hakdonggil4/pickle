@@ -169,7 +169,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #sub i { flex: none; width: 9px; height: 9px; border-radius: 50%; }
 #sub b { flex: none; font-weight: 900; }
 @keyframes drop { from { transform: translateY(-10px); opacity: 0; } }
-/* 큰 띠 — 랠리 끝 · ATP · 스매시. 화면을 가로질러 펼쳐지고 글자가 박힌다 */
+/* 큰 띠 — 랠리 끝 · ATP. 화면을 가로질러 펼쳐지고 글자가 박힌다 */
 #toast.big { left: 0; right: 0; }
 #toast.big .pill { display: flex; width: 100%; padding: 16px 20px; border: 0; border-radius: 0; background: linear-gradient(90deg, transparent, rgba(0,0,0,.88) 18%, rgba(0,0,0,.88) 82%, transparent); animation: band .45s var(--ease) both; }
 #toast.big.out .pill { animation: toastOut .28s var(--ease) forwards; }
@@ -1097,7 +1097,6 @@ async function aiHit(st) {
   addHit(p);
   const tag = st.tag || (hard ? '빠른 공!' : '');
   if (tag) floatAt(p.x, p.z - 1.1, tag, '', hard ? 'hot' : 'soft');
-  if (st.tag === '스매시!') toast('스매시!', '상대가 세게 내리쳐요', 700, 'bad big');
   const stop = { x: st.stop[0], z: st.stop[1], y: st.stop[2] ?? .6 }, ms = st.ms || 1100;
   const runs = Object.entries(st.run || {}).map(([k, pos]) => walk(PL[k], pos, ms * .9));
   if (st.rcv) runs.push(walk(PL[st.rcv], clampSide(PL[st.rcv], standFor(PL[st.rcv], stop)), ms * .85));
@@ -1219,7 +1218,6 @@ async function doShot(dec, i) {
   await myFly(to, pop ? { ...f, y: to.y } : f);
   floatAt(to.x, to.z, atp ? 'ATP!' : tags.length || dec.kind !== 'serve' ? shortText(tags) : '서브 인!');
   if (atp) await toast('ATP!', '네트 기둥을 돌아 꽂았어요', 1000, 'good big');
-  else if (dec.scene === 'lob' && p >= .5) await toast('스매시!', '오버헤드로 내리꽂았어요', 1000, 'good big');
   await wait(500);
 }
 async function doHands(dec) { // 손싸움도 샷처럼 — 탭으로 겨누고 직선 · 커트 → 약(막기) · 중 · 강(맞받기)
