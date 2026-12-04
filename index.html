@@ -1496,6 +1496,11 @@ function showResult(preview) { // preview — F9 상자에서 고른 유형(모�
       ${badges.length ? `<div class="badges">${badges.map((b, i) => `<span style="--i:${i}">${b}</span>`).join('')}</div>` : ''}
     </div>
     <div class="card glass rv">
+      <h4>플레이 성향</h4>
+      <p class="txt">${t.play}</p>
+      <p class="txt"><b>조심할 것</b>${t.care}</p>
+    </div>
+    <div class="card glass rv">
       <h4>내 패들 · 1순위</h4>
       <div class="paddle"><div class="info">${img(p1)}<div><div class="name">${p1.n}</div><div class="spec">${spec(p1)}</div></div></div>${radar(p1.st, HEX_AX, { ideal: id, delay: .5 })}</div>
       <div class="hexlegend"><span><i></i>패들</span><span><i class="d"></i>내 유형 처방</span></div>
@@ -1503,11 +1508,6 @@ function showResult(preview) { // preview — F9 상자에서 고른 유형(모�
       <details><summary>2순위 — ${p2.n}</summary>
         <div class="paddle" style="margin-top:8px"><div class="info">${img(p2)}<div><div class="name">${p2.n}</div><div class="spec">${spec(p2)}</div></div></div>${radar(p2.st, HEX_AX, { ideal: id, delay: 0 })}</div>
         <p class="why">${strongWhy(p2.why)}</p></details>
-    </div>
-    <div class="card glass rv">
-      <h4>플레이 성향</h4>
-      <p class="txt">${t.play}</p>
-      <p class="txt"><b>조심할 것</b>${t.care}</p>
     </div>
     <div class="card glass rv">
       <h4>찰떡 패들 (파트너)</h4>
@@ -1525,7 +1525,7 @@ function showResult(preview) { // preview — F9 상자에서 고른 유형(모�
       <div data-pane="radar" style="display:flex;justify-content:center">${radar(['D', 'K', 'S', 'Q', 'N'].map(pctOf), ['파워', '컨트롤', '스핀', '손 스피드', '전진'], { size: 200, max: 100, color: 'var(--accent)', delay: 0 })}</div>
       <div data-pane="map" class="map" hidden>${courtMap()}</div>
     </div>
-    <div class="disclaimer">재미로 보는 테스트예요 · 패들 정보는 2026년 12월 3일 기준이에요</div>`;
+    <div class="disclaimer">패들 정보는 2026년 12월 3일 기준이에요</div>`;
   rs.hidden = false; rs.scrollTop = 0; $('#actions').hidden = false;
   reveal(rs);
   setTimeout(() => { $$('.duo i', rs).forEach((f) => { f.style.width = f.dataset.w + '%'; }); $$('[data-count]', rs).forEach((e, i) => setTimeout(() => countUp(e, +e.dataset.count), 500 + i * 80)); }, 60);
