@@ -833,6 +833,8 @@ function powerCap(dec, a, p, cut) {
 const isPop = (dec, a, p, cut) => p - powerCap(dec, a, p, cut) > .05;
 const hName = (h) => (h < .35 ? '발목' : h < .7 ? '무릎' : h < 1.05 ? '허리' : h < 1.5 ? '가슴' : '머리 위');
 // 날아가는 모양 — 미리보기 점선과 실제 공이 같다
+// 뜬 공은 노린 곳까지 못 간다 — 높이 떠서 상대 키친 라인 바로 뒤로. 투 바운스가 끝났으면 공중(내리치기 높이), 서브 · 리턴이면 거기서 튄다
+const popTo = (a) => ({ x: Math.max(-W2 + .5, Math.min(W2 - .5, a.x)), z: -(KL + .45), y: CR.hits >= 3 ? 1.9 : .09 });
 function overNet(a, b, h) { // 네트를 지날 때 높이가 모자라면 아치(h)를 올린다
   if (a.z * b.z >= 0) return h;
   const k = a.z / (a.z - b.z), y = a.y + (b.y - a.y) * k + 4 * h * k * (1 - k), need = NET + .12;
@@ -841,7 +843,7 @@ function overNet(a, b, h) { // 네트를 지날 때 높이가 모자라면 아�
 const flight = (dec, a, p, cut, pop, tags, atp) => { const f = flight0(dec, a, p, cut, pop, tags, atp); return atp ? f : { ...f, h: overNet(B, { x: a.x, y: f.y ?? .09, z: a.z }, f.h) }; };
 function flight0(dec, a, p, cut, pop, tags, atp) {
   const curve = cut ? { x: (B.x + a.x) / 2 + (p < .5 ? .7 : -.5), z: (B.z + a.z) / 2 } : null; // 커트는 옆으로 휜다
-  if (pop) return { h: 2.4, ms: 1500 }; // 높게 떠서 천천히 — 상대 찬스
+  if (pop) return { h: 1.6, ms: 1400 }; // 높게 떠서 천천히 — 상대 찬스(착지는 popTo)
   if (dec.kind === 'hands') return p < .5 ? { h: .45, ms: 850, y: .09, via: curve } : { h: .1, ms: Math.round(560 - 200 * p), y: 1.0, via: curve }; // 막기 = 낮게 떨군다 · 맞받기 = 몸 높이로 빠르게
   if (atp) return { h: .1, ms: 900, via: { x: 4.3, z: -.2 } };
   if (dec.scene === 'lob' && p >= .5) return { h: .3, ms: 650 }; // 오버헤드 — 내리찍는다
@@ -1107,8 +1109,9 @@ async function doShot(dec, i) {
   B.held = null;
   await follow(PL.me); impact(p >= .5, B); addHit(PL.me);
   camTo(REG.full, 800);
-  await myFly(aim, flight(dec, aim, p, c, pop, tags, atp));
-  floatAt(aim.x, aim.z, atp ? 'ATP!' : tags.length || dec.kind !== 'serve' ? shortText(tags) : '서브 인!');
+  const to = pop ? popTo(aim) : aim, f = flight(dec, to, p, c, pop, tags, atp);
+  await myFly(to, pop ? { ...f, y: to.y } : f);
+  floatAt(to.x, to.z, atp ? 'ATP!' : tags.length || dec.kind !== 'serve' ? shortText(tags) : '서브 인!');
   if (atp) await toast('ATP!', '네트 기둥을 돌아 꽂았어요', 1000, 'good big');
   else if (dec.scene === 'lob' && p >= .5) await toast('스매시!', '오버헤드로 내리꽂았어요', 1000, 'good big');
   await wait(500);
@@ -1126,8 +1129,9 @@ async function doHands(dec) { // 손싸움도 샷처럼 — 탭으로 겨누고 
   CR.last = { shot: shotOf(p, c), tags, hands: block ? 'block' : 'counter' }; CR.fresh = true;
   B.held = null;
   await swing(PL.me); impact(!block, B); addHit(PL.me);
-  await myFly(aim, flight(dec, aim, p, c, pop));
-  floatAt(aim.x, aim.z, pop ? '공이 떴어요' : block ? (c ? '깎아서 막았어요' : '낮게 막았어요') : body ? '몸쪽 맞받기!' : c ? '깎아 맞받기!' : '맞받아쳤어요!');
+  const to = pop ? popTo(aim) : aim, f = flight(dec, to, p, c, pop);
+  await myFly(to, pop ? { ...f, y: to.y } : f);
+  floatAt(to.x, to.z, pop ? '공이 떴어요' : block ? (c ? '깎아서 막았어요' : '낮게 막았어요') : body ? '몸쪽 맞받기!' : c ? '깎아 맞받기!' : '맞받아쳤어요!');
   await wait(250);
 }
 // 로브 · 와이드 — 힘 · 방향에 따라 달려가 치는 자리와 높이가 다르다
