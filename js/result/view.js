@@ -49,31 +49,40 @@ const partnerOf = (l) => ({
 const RULE = {
   D: {
     set: { dk: 'K', qh: 'H' },
-    how: '내가 세게 몰아붙여도 리셋과 블록으로 공을 낮게 죽여서 경기를 늦춰요.',
+    how: '내가 세게 몰아붙여도 리셋과 블록으로 공을 낮게 죽여서, 세게 칠 공이 좀처럼 안 와요.',
   },
   K: {
     set: { dk: 'K', qh: 'Q' },
-    how: '딩크 싸움에서 같이 참다가, 무릎 위로 살짝 뜬 공 하나를 빠른 반응속도로 잡아채요.',
+    how: '딩크 싸움에서 끝까지 같이 참다가, 내 딩크가 조금만 떠도 바로 잡아채요.',
   },
   Q: {
     set: { qh: 'H', dk: 'K' },
-    how: '내 빠른 반응속도가 통하지 않게 공을 낮게 두고, 먼저 스피드업하지 않고 짧게 막아요.',
+    how: '먼저 스피드업하지 않고 공을 낮게 깔아 두니까, 빠르게 맞받아칠 공이 없어요.',
   },
   H: {
     set: { sf: 'F' },
-    how: '내가 막아서 버티면 같은 곳에 치지 않고 코스를 계속 바꾸고, 가운데서 버티면 로브를 올려요.',
+    how: '같은 곳에 치지 않고 코스를 계속 바꾸고 로브까지 섞어서, 자리를 지키며 버티기 힘들어요.',
   },
-  S: { set: { sf: 'F', qh: 'H' }, how: '내 회전에 같이 돌리지 않고, 막고 깎고 낮게 리셋해서 회전을 죽여요.' },
-  N: { set: { sf: 'S' }, how: '내가 네트에 붙으면 머리 위로 로브를 띄우고 발밑으로 회전 공을 굴려 보내요.' },
+  S: {
+    set: { sf: 'F', qh: 'H' },
+    how: '내 회전에 같이 돌리지 않고 막고 깎아서 낮게 리셋하니까, 회전으로 만든 기회가 사라져요.',
+  },
+  N: {
+    set: { sf: 'S' },
+    how: '내가 네트에 붙으면 머리 위로 로브를 띄우고 발밑으로 공을 굴려서, 앞을 지키기 어려워요.',
+  },
   B: {
     set: { dk: 'D', nb: 'N' },
-    how: '깊은 드라이브로 나를 뒤에 묶어 두고 그 사이에 먼저 네트를 차지해요.',
+    how: '깊은 드라이브로 나를 뒤에 묶어 두고 먼저 네트를 차지해서, 판을 짤 틈을 안 줘요.',
   },
   L: {
     set: { lw: 'W', qh: 'Q' },
-    how: '내 긴 패들이 몸쪽 공에 늦는 걸 알고, 몸쪽 손싸움과 발밑 공으로 파고들어요.',
+    how: '내 긴 패들이 늦는 몸쪽으로 손싸움을 걸고 발밑을 파고들어서, 반응이 한 박자 늦어요.',
   },
-  W: { set: { lw: 'L' }, how: '내 넓은 패들이 멀리 닿기 어려운 걸 알고, 넓은 각도로 빼고 로브를 올려요.' },
+  W: {
+    set: { lw: 'L' },
+    how: '내 넓은 패들이 닿기 어려운 넓은 각도로 빼고 로브를 올려서, 멀리까지 뛰어다니게 돼요.',
+  },
 };
 const topic = (w) => w + ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? '은' : '는');
 function enemyOf(L, P) {
@@ -213,18 +222,20 @@ export function showResult(preview) {
     pic: Object.assign(new Image(), { src: `assets/animals/${key}.webp` }),
   };
   const pDK = partnerOf(L);
+  const intro = (k) => `${topic(ANIMAL[k][0])} ${ANIMAL[k][1].split('. ')[0]}.`;
   const partnerLine = [
-    `${topic(ANIMAL[partKey][0])} ${part.good[0]}.`,
+    intro(partKey),
     pDK.dk === 'K'
-      ? '내가 세게 끝내러 갈 때 끝까지 받아서 랠리를 이어 줘요.'
-      : '내가 버티며 만든 기회를 드라이브로 끝내 줘요.',
-    pDK.qh === 'Q'
-      ? '네트 앞 빠른 손싸움은 대신 맞받아 줘요.'
-      : '내가 빠르게 맞받는 사이 단단히 막아 흐름을 잡아 줘요.',
-    pDK.lw === 'L' ? '머리 위 높은 공은 긴 패들로 맡아 줘요.' : '몸쪽 빠른 공은 넓은 패들로 받아 줘요.',
-    '그래서 같이 서면 든든해요.',
+      ? '내가 세게 몰아붙이는 동안 끝까지 받아 넘기며 랠리를 이어 줘요.'
+      : '내가 참으면서 만든 기회를 드라이브로 시원하게 끝내 줘요.',
+    (pDK.qh === 'Q'
+      ? '네트 앞 빠른 손싸움은 대신 맞받아 주고, '
+      : '내가 빠르게 맞받을 때는 옆에서 단단히 막아 흐름을 잡아 주고, ') +
+      (pDK.lw === 'W'
+        ? '내 긴 패들이 늦는 몸쪽 공도 넓은 패들로 막아 줘요.'
+        : '머리 위로 넘어오는 로브는 긴 패들로 챙겨 줘요.'),
   ].join(' ');
-  const enemyLine = `${topic(ANIMAL[enKey][0])} ${en.used.map((x) => RULE[x.letter].how).join(' ')} 그래서 만나면 어려워요.`;
+  const enemyLine = [intro(enKey), ...en.used.map((x) => RULE[x.letter].how)].join(' ');
   const rs = $('#result');
   rs.innerHTML = `
     <div class="card glass hero rv">
@@ -257,13 +268,13 @@ export function showResult(preview) {
         <div class="paddle" style="margin-top:8px"><div class="info">${img(p2)}<div><div class="name">${p2.n}</div><div class="spec">${spec(p2)}</div><p class="why">${p2.why}</p></div></div>${radar(p2.st, HEX_AX, { ideal: id, delay: 0 })}</div></details>
     </div>
     <div class="card glass rv">
-      <h4>찰떡 파트너</h4>
+      <h4><svg class="mk" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#c6ff1a"/><path d="M5.5 10.3l3 3 6-6.4" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>찰떡 파트너</h4>
       <div class="mate"><img src="assets/animals/${partKey}.webp" alt="${ANIMAL[partKey][0]}" onerror="this.style.visibility='hidden'"><div><div class="mcode">${showCode(partKey).replace('-', '<span class="dash">-</span>')}</div><div class="nick">${part.nick}<span class="sep">-</span><span class="an">${ANIMAL[partKey][0]}</span></div>${tags(partKey)}</div></div>
       <p class="quote">${partnerLine}</p>
 
     </div>
     <div class="card glass rv">
-      <h4>피할 상대</h4>
+      <h4><svg class="mk" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ff4d4f"/><path d="M6.6 6.6l6.8 6.8m0-6.8l-6.8 6.8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>피할 상대</h4>
       <div class="mate"><img src="assets/animals/${enKey}.webp" alt="${ANIMAL[enKey][0]}" onerror="this.style.visibility='hidden'"><div><div class="mcode">${showCode(enKey).replace('-', '<span class="dash">-</span>')}</div><div class="nick">${enemy.nick}<span class="sep">-</span><span class="an">${ANIMAL[enKey][0]}</span></div>${tags(enKey)}</div></div>
       <p class="quote">${enemyLine}</p>
     </div>

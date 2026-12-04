@@ -36,6 +36,12 @@
   padding: 16px;
   flex: none;
 }
+.card h4 .mk {
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  vertical-align: -3px;
+}
 .card h4 {
   margin: 0 0 10px;
   font-size: 13px;
