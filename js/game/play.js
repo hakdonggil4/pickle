@@ -489,7 +489,11 @@ function myKind(L) {
 function reply(st) {
   if (!CR.fresh || st.by === 'mate') return st;
   CR.fresh = false;
-  if (st.fixed || CR.hits <= 1) return st;
+  if (st.fixed)
+    return st.onDink && ['dink', 'cutDink'].includes(myKind(CR.last))
+      ? { ...st, ...st.onDink, mod: true }
+      : st;
+  if (CR.hits <= 1) return st;
   const r = REPLY[myKind(CR.last)],
     [sx, sz, sy] = st.stop;
   const bounce = r.low ? st.bounce || [sx * 0.9, sz - 0.85] : r.sp < 1 ? undefined : st.bounce;
