@@ -342,6 +342,7 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && aim && phase === 'move') aimAt(aim, true);
 });
 
+const outK = (p, [x, z]) => [x, p.team === 'us' ? Math.max(KL + 0.15, z) : Math.min(-KL - 0.15, z)];
 const nearestOpp = () =>
   [PL.a, PL.b].reduce((m, o) =>
     Math.hypot(o.x - B.x, o.z - B.z) < Math.hypot(m.x - B.x, m.z - B.z) ? o : m,
@@ -396,21 +397,37 @@ async function aiHit(st) {
   addHit(p, CR);
   const stop = { x: st.stop[0], z: st.stop[1], y: st.stop[2] ?? 0.6 },
     ms = st.ms || 1100;
+  if (!st.bounce && Math.abs(stop.z) < KL + 0.05) stop.z = Math.sign(stop.z) * (KL + 0.05);
   const runs = Object.entries(st.run || {}).map(([k, pos]) => walk(PL[k], pos, ms * 0.9));
+  if (!st.run?.[p.key] && Math.abs(p.z) < KL + 0.15) runs.push(walk(p, outK(p, [p.x, p.z]), ms * 0.6));
   if (st.rcv) runs.push(walk(PL[st.rcv], clampSide(PL[st.rcv], standFor(PL[st.rcv], stop)), ms * 0.85));
   await flyTo(stop, st);
   await Promise.all(runs);
 }
 
-async function myFly(to, { h = 1, ms = 1100, via = null, y = 0.09 } = {}) {
+async function myFly(to, { h = 1, ms = 1100, via = null, y = 0.09 } = {}, rcv = null) {
   hideAim();
   B.held = null;
-  const a = { x: B.x, y: B.y, z: B.z },
-    b = { x: to.x, y, z: to.z };
-  await tween(ms, (k) => setBall(arcPos(a, b, h, 1 - (1 - k) ** 1.7, via)));
-  if (y < 0.2) {
+  const land = y < 0.2,
+    a = { x: B.x, y: B.y, z: B.z },
+    b = { x: to.x, y, z: land ? to.z : Math.min(to.z, -KL - 0.05) },
+    dx = b.x - a.x,
+    dz = b.z - a.z,
+    n = Math.hypot(dx, dz) || 1,
+    c = land ? { x: b.x + (dx / n) * 0.9, z: b.z + (dz / n) * 0.9 } : b,
+    o =
+      rcv ||
+      [PL.a, PL.b].reduce((m, q) =>
+        Math.hypot(q.x - c.x, q.z - c.z) < Math.hypot(m.x - c.x, m.z - c.z) ? q : m,
+      ),
+    [tx, tz] = outK(o, clampSide(o, standFor(o, c)));
+  await Promise.all([
+    tween(ms, (k) => setBall(arcPos(a, b, h, 1 - (1 - k) ** 1.7, via))),
+    walk(o, [o.x + (tx - o.x) * 0.6, o.z + (tz - o.z) * 0.6], ms * 0.9),
+  ]);
+  if (land) {
     ring(b.x, b.z);
-    B.post = { x: b.x, z: b.z, dx: b.x - a.x, dz: b.z - a.z };
+    B.post = { x: b.x, z: b.z, dx, dz };
   } else B.post = null;
 }
 
@@ -635,7 +652,7 @@ async function doShot(dec, i) {
   camTo(REG.full, 800);
   const to = pop ? popTo(aim, CR.hits) : aim,
     f = flight(dec, to, p, c, pop, tags, atp);
-  await myFly(to, pop ? { ...f, y: to.y } : f);
+  await myFly(to, pop ? { ...f, y: to.y } : f, dec.kind === 'serve' ? PL[formation(CR).rcv] : null);
   if (atp) await toast('ATP!', '네트 기둥을 돌아 꽂았어요', 1000, 'good big');
   await wait(500);
 }
@@ -724,7 +741,7 @@ async function doMove() {
 
   const mate = PL.mate;
   await Promise.all([
-    walk(me, [p.x, p.z], 650),
+    walk(me, [p.x, Math.max(KL + 0.15, p.z)], 650),
     walk(mate, [mate.x, Math.max(2.45, Math.min(6.9, p.z))], 750),
   ]);
   hideAim();
@@ -734,117 +751,57 @@ async function finish(R) {
   phase = 'auto';
   hideBottom();
   hideAim();
-  const me = PL.me,
-    mate = PL.mate,
-    lastC = R.last;
-  let p = 0.55;
-  if (lastC?.tags) {
-    const hard = lastC.shot.startsWith('hard');
-    if (hard && lastC.tags.some((t) => ['body', 'feet', 'gap'].includes(t))) p = 0.65;
-    if (hard && lastC.tags.includes('kitchen')) p = 0.35;
-    if (R.final && hard) p = 0.7;
-    if (lastC.tags.includes('pop')) p = 0.3;
-  }
-  let won = R.win || Math.random() < p,
-    why;
-  const strong =
-    lastC?.tags &&
-    lastC.shot.startsWith('hard') &&
-    lastC.tags.some((t) => ['body', 'feet', 'gap', 'line'].includes(t));
-  if (won) {
-    if (!R.win && (strong || Math.random() < 0.3)) {
-      const o = nearestOpp(),
-        { x, z, dx, dz } = B.post || { x: B.x, z: B.z, dx: 0, dz: -1 },
-        n = Math.hypot(dx, dz) || 1;
-      turnEl.hidden = true;
-      const a = { x: B.x, y: B.y, z: B.z },
-        end = { x: x + (dx / n) * 2.6, y: 0.09, z: z + (dz / n) * 2.6 };
-      B.post = null;
-      await Promise.all([
-        tween(700, (k) => setBall(arcPos(a, end, 0.35, k))),
-        walk(o, clampSide(o, [o.x + Math.sign(end.x - o.x) * 0.5, o.z + Math.sign(end.z - o.z) * 0.4]), 450),
-      ]);
-      why = '위너!';
-    } else if (R.win || Math.random() < 0.55) {
-      await aiHit({ by: 'near', say: '받아 넘기려다…', stop: [B.x * 0.6, -0.12, 0.5], h: 0.25, ms: 650 });
-      const a = { x: B.x, y: B.y, z: B.z };
-      await tween(350, (k) => setBall(arcPos(a, { x: a.x, y: 0.09, z: -0.45 }, 0.05, k)));
-      why = '상대 공이 네트에 걸렸어요!';
-    } else {
-      const ox = Math.max(-2.6, Math.min(2.6, B.x * 0.5));
-      await aiHit({
-        by: 'near',
-        say: '세게 받아쳐요…',
-        bounce: [ox, 7.4],
-        stop: [ox * 1.1, 8.3, 0.1],
-        h: 0.5,
-        ms: 800,
-      });
-      why = '아웃! 공이 길었어요';
-    }
-  } else if (Math.random() < 0.6) {
-    const gx = (me.x + mate.x) / 2,
-      gz = Math.min(6.2, Math.max(me.z, mate.z) + 0.8);
-    const lunge = Promise.all([
-      walk(me, [me.x + (gx - me.x) * 0.3, me.z + 0.2], 450),
-      walk(mate, [mate.x + (gx - mate.x) * 0.3, mate.z + 0.2], 450),
+  const lastC = R.last,
+    strong =
+      lastC?.tags &&
+      lastC.shot.startsWith('hard') &&
+      lastC.tags.some((t) => ['body', 'feet', 'gap', 'line'].includes(t));
+  let why;
+  if (!R.win && (strong || Math.random() < 0.3)) {
+    const o = nearestOpp(),
+      { x, z, dx, dz } = B.post || { x: B.x, z: B.z, dx: 0, dz: -1 },
+      n = Math.hypot(dx, dz) || 1;
+    turnEl.hidden = true;
+    const a = { x: B.x, y: B.y, z: B.z },
+      end = { x: x + (dx / n) * 2.6, y: 0.09, z: z + (dz / n) * 2.6 };
+    B.post = null;
+    await Promise.all([
+      tween(700, (k) => setBall(arcPos(a, end, 0.35, k))),
+      walk(
+        o,
+        outK(o, clampSide(o, [o.x + Math.sign(end.x - o.x) * 0.5, o.z + Math.sign(end.z - o.z) * 0.4])),
+        450,
+      ),
     ]);
-    await aiHit({
-      by: 'near',
-      say: '가운데를 뚫어요!',
-      bounce: [gx, gz],
-      stop: [gx, gz + 1.6, 0.15],
-      h: 0.25,
-      ms: 650,
-    });
-    await lunge;
-    why = '상대 위너…';
-  } else {
-    await aiHit({
-      by: 'near',
-      say: '까다로운 공이 발밑으로',
-      bounce: [me.x + 0.3, me.z - 0.9],
-      stop: [me.x + padX(me), me.z - 0.16, 0.3],
-      h: 0.5,
-      ms: 900,
-      rcv: 'me',
-    });
-    setTurn('me', { no: shotName(R.hits + 1), title: '받아 넘기려다…' });
-    await swing(me);
-    impact(false, B);
-    addHit(me, CR);
+    why = '위너!';
+  } else if (R.win || Math.random() < 0.55) {
+    await aiHit({ by: 'near', say: '받아 넘기려다…', stop: [B.x * 0.6, -0.12, 0.5], h: 0.25, ms: 650 });
     const a = { x: B.x, y: B.y, z: B.z };
-    await tween(450, (k) => setBall(arcPos(a, { x: a.x * 0.8, y: 0.5, z: 0.12 }, 0.3, k)));
-    const b = { x: B.x, y: B.y, z: B.z };
-    await tween(300, (k) => setBall(arcPos(b, { x: b.x, y: 0.09, z: 0.45 }, 0.05, k)));
-    why = '네트에 걸렸어요…';
+    await tween(350, (k) => setBall(arcPos(a, { x: a.x, y: 0.09, z: -0.45 }, 0.05, k)));
+    why = '상대 공이 네트에 걸렸어요!';
+  } else {
+    const ox = Math.max(-2.6, Math.min(2.6, B.x * 0.5));
+    await aiHit({
+      by: 'near',
+      say: '세게 받아쳐요…',
+      bounce: [ox, 7.4],
+      stop: [ox * 1.1, 8.3, 0.1],
+      h: 0.5,
+      ms: 800,
+    });
+    why = '아웃! 공이 길었어요';
   }
 
-  const [a, b, sv] = R.call;
-  let line, next;
-  if (R.serve === 'me') {
-    if (won) {
-      next = [[a + 1, b, sv], 'me'];
-      line = `득점! 우리 ${a + 1} : ${b} 상대`;
-    } else if (sv === 1) {
-      next = [[a, b, 2], 'me'];
-      line = '실점 — 우리 팀 2번 서버가 서브해요';
-    } else {
-      next = [[b, a, 1], 'them'];
-      line = '사이드 아웃 — 이제 상대가 서브해요';
-    }
-  } else if (won) {
-    next = [[b, a, 1], 'me'];
-    line = '사이드 아웃! 서브권을 가져왔어요';
-  } else {
-    next = [[a + 1, b, sv], 'them'];
-    line = `실점 — 상대가 ${a + 1}점이에요`;
-  }
-  S.rallies.push({ name: R.name, won });
+  const [a, b, sv] = R.call,
+    [next, line] =
+      R.serve === 'me'
+        ? [[[a + 1, b, sv], 'me'], `득점! 우리 ${a + 1} : ${b} 상대`]
+        : [[[b, a, 1], 'me'], '사이드 아웃! 서브권을 가져왔어요'];
+  S.rallies.push({ name: R.name, won: true });
   setScore(...next);
-  if (won) buzz([30, 40, 30]);
-  if (R.final && won) confetti();
-  await toast(why, line, 1700, won ? 'good big' : 'bad big');
+  buzz([30, 40, 30]);
+  if (R.final) confetti();
+  await toast(why, line, 1700, 'good big');
   showBall(false);
   for (const q of Object.values(PL)) q.g.classList.remove('on');
 }
