@@ -318,7 +318,7 @@ details[open] > :not(summary) { animation: rise .45s var(--spring); }
 .quote { font-size: 13px; color: var(--text2); margin: 8px 0 0; line-height: 1.55; }
 
 #result { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); word-break: keep-all; overflow-wrap: break-word; } /* 한글 단어 중간에서 줄 바꾸지 않게 */
-#actions { position: absolute; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom) + 10px); display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px; padding: 8px; border-radius: 24px; animation: rise .6s var(--spring) both; }
+#actions { position: absolute; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom) + 10px); display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px; padding: 8px; border-radius: 24px; animation: rise .6s var(--spring) both; }
 #actions .ghost { background: rgba(255,255,255,.12); font-weight: 800; }
 #note { position: absolute; left: 50%; bottom: 100px; transform: translateX(-50%); padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; animation: toastIn .4s var(--spring); }
 #peek { width: min(460px, 94vw); max-height: 86dvh; color: var(--text); border-radius: 24px; padding: 16px; background: rgba(18,18,18,.72); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-line); }
@@ -391,7 +391,6 @@ details[open] > :not(summary) { animation: rise .45s var(--spring); }
   <section id="result" class="screen scroll" hidden></section>
   <div id="actions" class="glass" hidden>
     <button type="button" class="ghost" id="save">저장하기</button>
-    <button type="button" class="ghost" id="share">공유하기</button>
     <button type="button" class="primary" id="again" style="font-size:16px;min-height:48px">다시 치기</button>
   </div>
   <div id="rotate">세로로 돌려 주세요</div>
@@ -1531,14 +1530,15 @@ function showResult(preview) { // preview — F9 상자에서 고른 유형(모�
   setTimeout(() => { $$('.duo i', rs).forEach((f) => { f.style.width = f.dataset.w + '%'; }); $$('[data-count]', rs).forEach((e, i) => setTimeout(() => countUp(e, +e.dataset.count), 500 + i * 80)); }, 60);
   }
 
-// 저장 · 공유 · 다시 치기 — 공유 이미지는 1080 × 1350(4:5, 11장)
-function card(withPic) { // 위에서부터 동물 · 유형 · 별명 - 동물 · 동물 설명 · 다섯 축 막대 · 내 패들
+// 저장하기 · 다시 치기 — 저장 이미지는 1080 × 1350(4:5). 공유하기는 뺐다
+function card(withPic) { // 위에서부터 동물 · 유형 · 별명 - 동물 · 동물 설명 · 다섯 축 막대(내 패들은 넣지 않는다)
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
   const g = c.getContext('2d'), F = "'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
   const bg = g.createLinearGradient(0, 0, 1080, 1350); bg.addColorStop(0, '#1c1c1c'); bg.addColorStop(.55, '#0d0d0d'); bg.addColorStop(1, '#000');
   g.fillStyle = bg; g.fillRect(0, 0, 1080, 1350);
   g.fillStyle = 'rgba(255,255,255,.08)'; g.beginPath(); g.roundRect(70, 90, 940, 1150, 56); g.fill();
   g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = 2; g.stroke();
+  g.save(); g.translate(0, 60); // 내 패들을 뺀 만큼 내용을 카드 가운데로
   const im = RESULT.pic;
   if (withPic && im.complete && im.naturalWidth) {
     const k = Math.min(560 / im.naturalWidth, 250 / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
@@ -1572,25 +1572,14 @@ function card(withPic) { // 위에서부터 동물 · 유형 · 별명 - 동물 
     }
   });
   g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(538, 794, 4, 312);
-  g.fillStyle = 'rgba(255,255,255,.72)'; g.font = `600 32px ${F}`; g.fillText('내 패들', 540, 1160);
-  g.fillStyle = '#fff'; g.font = `800 40px ${F}`; g.fillText(RESULT.p1.n, 540, 1210);
-  g.fillStyle = 'rgba(255,255,255,.5)'; g.font = `500 28px ${F}`; g.fillText('PBTI · 피클볼 패들 유형 테스트', 540, 1300);
+  g.restore();
+  g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.5)'; g.font = `500 28px ${F}`; g.fillText('PBTI · 피클볼 패들 유형 테스트', 540, 1300);
   return c;
 }
 // 파일(file://)로 열면 동물 그림이 캔버스를 막아 저장이 안 된다 — 그때만 그림 없이
 const shareCard = () => { const c = card(true); try { c.getContext('2d').getImageData(0, 0, 1, 1); return c; } catch { return card(false); } };
 async function note(text) { const e = document.createElement('div'); e.id = 'note'; e.className = 'glass'; e.textContent = text; app.append(e); await sleep(1600); e.remove(); }
 $('#save').onclick = () => { const a = document.createElement('a'); a.href = shareCard().toDataURL('image/png'); a.download = `PBTI-${RESULT.code}.png`; a.click(); note('이미지를 저장했어요'); };
-$('#share').onclick = async () => {
-  const text = `내 피클볼 유형은 ${RESULT.code} 「${RESULT.t.nick} - ${RESULT.an[0]}」, 내 패들은 ${RESULT.p1.n}`;
-  try {
-    const blob = await new Promise((r) => shareCard().toBlob(r, 'image/png'));
-    const file = new File([blob], `PBTI-${RESULT.code}.png`, { type: 'image/png' });
-    if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text });
-    else if (navigator.share) await navigator.share({ text, url: location.href });
-    else { await navigator.clipboard.writeText(text); note('결과 문구를 복사했어요'); }
-  } catch {}
-};
 $('#again').onclick = () => location.reload();
 
 // ===== F9 숨김 상자 — 유형을 누르면 그 결과 화면 =====
