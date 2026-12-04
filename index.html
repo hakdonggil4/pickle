@@ -213,8 +213,6 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 @keyframes flash { from { opacity: 1; } to { opacity: 0; } }
 .fl { position: absolute; transform: translate(-50%, -100%); padding: 4px 11px; border-radius: 999px; font-size: 15px; font-weight: 900; white-space: nowrap; color: #fff;
   background: rgba(0,0,0,.45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.25); animation: floatUp 1.35s var(--ease) forwards; }
-.fl.hot { font-size: 21px; padding: 6px 15px; background: rgba(0,0,0,.72); border: 2px solid #fff; } /* 상대가 세게 친 공 */
-.fl.soft { font-size: 13px; color: #cfcfcf; } /* 약하게 친 공 */
 @keyframes floatUp { 0% { transform: translate(-50%, -60%) scale(.6); opacity: 0; } 18% { transform: translate(-50%, -120%) scale(1.06); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(-50%, -230%) scale(1); opacity: 0; } }
 .tapr { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 2px solid rgba(255,255,255,.9); animation: tapr .5s var(--ease) forwards; }
 @keyframes tapr { to { transform: scale(4); opacity: 0; } }
@@ -1084,17 +1082,15 @@ async function flyTo(stop, { bounce, h = 1, ms = 1100 }) {
 // 다른 선수가 친다 — 차례 카드가 그 선수로 바뀌고, 공 쪽으로 가서 치고, 나머지는 다음 자리로 움직인다
 async function aiHit(st) {
   const p = st.by === 'near' ? nearestOpp() : PL[st.by];
-  turnEl.hidden = true; // 다른 선수 차례는 카드 없이 — 공 · 꼬리표로만
+  turnEl.hidden = true; // 다른 선수 차례는 카드 · 꼬리표 없이 공으로만
   camTo(REG.full, 500);
   await reach(p);
   B.held = null;
   const hard = (st.ms || 1100) <= 800 && (st.h ?? 1) <= .3; // 빠르고 낮게 깔린 공 = 세게 친 공
-  if (p.team !== 'us') CR.inc = { say: st.say, hard, mod: !!st.mod }; // 다음 내 차례 카드가 이 공을 그대로 보여 준다
+  if (p.team !== 'us') CR.inc = { say: st.say, mod: !!st.mod }; // 다음 내 차례 카드가 이 공을 그대로 보여 준다
   await swing(p);
   if (hard) impact(true, B); else { burst(B.x, B.z - B.y * HK); buzz(8); }
   addHit(p);
-  const tag = st.tag || (hard ? '빠른 공!' : '');
-  if (tag) floatAt(p.x, p.z - 1.1, tag, '', hard ? 'hot' : 'soft');
   const stop = { x: st.stop[0], z: st.stop[1], y: st.stop[2] ?? .6 }, ms = st.ms || 1100;
   const runs = Object.entries(st.run || {}).map(([k, pos]) => walk(PL[k], pos, ms * .9));
   if (st.rcv) runs.push(walk(PL[st.rcv], clampSide(PL[st.rcv], standFor(PL[st.rcv], stop)), ms * .85));
@@ -1113,8 +1109,8 @@ async function myFly(to, { h = 1, ms = 1100, via = null, y = .09 } = {}) {
 // 내 샷 바로 다음 상대 공에만 쓴다. 받는 사람 · 자리는 대본 그대로, 높이(y) · 속도(sp: 작을수록 빠름) · 아치(h) · 바운드만 바뀐다
 // 그래서 다음 내 차례의 공 높이가 달라지고 → 힘 막대 안전 구간(뜨는지)도 따라 바뀐다. y 없으면 대본 높이 그대로
 // low = 내 키친에 한 번 튀겨 낮게 온다. sp < 1(빠른 공)은 튀지 않고 바로 온다. 서브 리턴에는 안 쓴다(투 바운스)
-const REPLY = {
-  pop:         { say: '공이 떴어요 — 세게 내리쳐요!', h: .12, sp: .6 }, // 꼬리표 없음 → 빠르게 온 공이라 「빠른 공!」
+const REPLY = { // tag(「퍼 올림」 등)는 지금 화면에 안 띄움
+  pop:         { say: '공이 떴어요 — 세게 내리쳐요!', h: .12, sp: .6 },
   lob:         { tag: '로브 수비',   say: '로브를 쫓아가 겨우 넘겨요 — 공이 높아요', y: 1.7, h: 2.0, sp: 1.3 },
   jam:         { tag: '겨우 막음',   say: '몸쪽 공을 겨우 막았어요 — 공이 떠요',     y: 1.4, h: .9, sp: 1.1 },
   drive:       { tag: '리셋',        say: '드라이브를 막아 낮게 떨궈요',           y: .35, h: .6, sp: 1.1, low: true },
@@ -1170,10 +1166,7 @@ async function runDecision(i) {
   cur = i; const dec = DEC[i]; speed = 1; aim = null; setProg(i);
   phase = 'auto'; hideBottom(); hideAim();
   const inc = CR.inc, title = inc?.mod ? inc.say : dec.cap; // 대응표로 바뀐 공이면 실제로 온 공 문구
-  const chips = dec.kind === 'shot' || dec.kind === 'hands'
-    ? [...(inc ? [inc.hard ? '빠른 공' : '느린 공'] : []), ...dec.info]
-    : dec.info;
-  setTurn('me', { no: dec.kind === 'move' ? '자리 잡기' : shotName(CR.hits + 1), title, chips, mp: !!dec.mult });
+  setTurn('me', { no: dec.kind === 'move' ? '자리 잡기' : shotName(CR.hits + 1), title, chips: dec.info, mp: !!dec.mult });
   showQ(i, title, !!dec.mult);
   const reg = () => (dec.kind === 'move' ? REG.move : aimReg());
   await camTo(dec.kind === 'move' ? REG.move : dec.view || REG.full, 600); // 먼저 상황 전체를 보고
