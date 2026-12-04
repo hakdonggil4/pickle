@@ -6,8 +6,7 @@ export const turnEl = $('#turn'),
   hint = $('#hint'),
   shots = $('#shots'),
   powsEl = $('#pows'),
-  toastEl = $('#toast'),
-  guide = $('#guide');
+  toastEl = $('#toast');
 export function setHint(t, warn) {
   hint.hidden = !t;
   hint.textContent = t || '';

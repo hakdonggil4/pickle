@@ -21,7 +21,6 @@ import {
   padX,
   pick,
   place,
-  project,
   setAng,
   setBall,
   sgn,
@@ -39,7 +38,6 @@ import { burst, confetti, footprint, impact, ring, tapRipple } from './effects.j
 import {
   addHit,
   dockQ,
-  guide,
   hideBottom,
   powsEl,
   qcard,
@@ -91,7 +89,6 @@ svg.addEventListener('pointerdown', (e) => {
     return;
   }
   if (!phase) return;
-  guide.hidden = true;
   svg.setPointerCapture(e.pointerId);
   tapRipple(e.clientX, e.clientY);
   aimAt(pick(e), false);
@@ -611,18 +608,11 @@ async function doShot(dec, i) {
   spin = null;
   phase = 'aim';
   showZone(dec.kind);
-  if (dec.kind === 'serve') {
-    const [gx, gy] = project(-1.5, 0, -4.6);
-    guide.style.left = gx + 'px';
-    guide.style.top = gy + 'px';
-    guide.hidden = false;
-  }
   const { p, cut: c } = await new Promise((r) => {
     onFire = r;
   });
   onFire = null;
   phase = 'auto';
-  guide.hidden = true;
   const shot = shotOf(p, c),
     opp = oppPos(),
     tags = classify(aim.x, aim.z, aim.body, dec, shot, opp),
