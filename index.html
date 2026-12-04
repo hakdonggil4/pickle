@@ -260,7 +260,6 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .hero .ani img { position: relative; max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 10px 16px rgba(0,0,0,.55)); animation: hop .8s var(--spring) both; }
 @keyframes hop { from { transform: translateY(18px) scale(.85); opacity: 0; } }
 .nick .sep { margin: 0 .25em; color: var(--text3); } .nick .an { color: var(--accent); } /* 별명 - 동물 — 동물 이름만 라임 */
-.mate .tp .an { color: var(--text); }
 .beast-say { margin: 8px auto 0; max-width: 300px; color: var(--text2); font-size: 14px; line-height: 1.55; word-break: keep-all; }
 .duo { position: relative; display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
 .duo::before { content: ''; position: absolute; left: 50%; top: -6px; bottom: -6px; width: 2px; margin-left: -1px; border-radius: 2px; background: rgba(255,255,255,.75); z-index: 1; }
@@ -309,8 +308,10 @@ details[open] > :not(summary) { animation: rise .45s var(--spring); }
 .pros li + li { margin-top: 2px; }
 .txt b { color: var(--text2); font-weight: 700; margin-right: 4px; }
 .mate { display: grid; grid-template-columns: 76px 1fr; gap: 12px; align-items: center; }
-.mate img { width: 76px; height: 60px; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
-.mate .tp { font-weight: 900; color: var(--accent); }
+.mate img { width: 76px; height: 60px; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4));  background: radial-gradient(50% 16% at 50% 90%, rgba(198,255,26,.28), transparent); }
+.mate .mcode { font-size: 26px; font-weight: 900; line-height: 1.1; color: var(--accent); text-shadow: 0 0 18px rgba(198,255,26,.3); } /* 내 유형 코드와 같은 라임 · 빛 */
+.mate .mcode .dash { color: var(--text3); text-shadow: none; }
+.mate .nick { font-size: 16px; margin-top: 3px; }
 .quote { font-size: 13px; color: var(--text2); margin: 8px 0 0; line-height: 1.55; }
 
 #result { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
@@ -1533,13 +1534,13 @@ function showResult(preview) { // preview — F9 상자에서 고른 유형(모�
     </div>
     <div class="card glass rv">
       <h4>찰떡 파트너</h4>
-      <div class="mate"><img src="pick_assets/animals/${partKey}.webp" alt="${ANIMAL[partKey][0]}" onerror="this.style.visibility='hidden'"><div class="tp">${showCode(partKey)} · ${part.nick} - <span class="an">${ANIMAL[partKey][0]}</span></div></div>
+      <div class="mate"><img src="pick_assets/animals/${partKey}.webp" alt="${ANIMAL[partKey][0]}" onerror="this.style.visibility='hidden'"><div><div class="mcode">${showCode(partKey).replace('-', '<span class="dash">-</span>')}</div><div class="nick">${part.nick}<span class="sep">-</span><span class="an">${ANIMAL[partKey][0]}</span></div></div></div>
       <p class="quote">${partnerLine}</p>
 
     </div>
     <div class="card glass rv">
       <h4>피할 상대</h4>
-      <div class="mate"><img src="pick_assets/animals/${enKey}.webp" alt="${ANIMAL[enKey][0]}" onerror="this.style.visibility='hidden'"><div class="tp">${showCode(enKey)} · ${enemy.nick} - <span class="an">${ANIMAL[enKey][0]}</span></div></div>
+      <div class="mate"><img src="pick_assets/animals/${enKey}.webp" alt="${ANIMAL[enKey][0]}" onerror="this.style.visibility='hidden'"><div><div class="mcode">${showCode(enKey).replace('-', '<span class="dash">-</span>')}</div><div class="nick">${enemy.nick}<span class="sep">-</span><span class="an">${ANIMAL[enKey][0]}</span></div></div></div>
       <p class="quote">${en.used.map((x) => RULE[x.letter].how).join(' ')}</p>
     </div>
     <div class="card glass rv"><h4>내 타구 지도</h4><div class="map">${courtMap()}</div></div>`;
