@@ -1076,7 +1076,6 @@ async function flyTo(stop, { bounce, h = 1, ms = 1100 }) {
     h = overNet(a, bp, h);
     await tween(ms * .55, (k) => setBall(arcPos(a, bp, h, k)));
     ring(bp.x, bp.z);
-    if (CR && CR.hits === 1) floatAt(bp.x, bp.z, '① 서브 바운드', '#c6ff1a'); // 투 바운스 — 서브가 튄 자리만 바닥에 적는다(리턴 바운드 문구는 뺐다)
     await tween(ms * .45 * 1.5, (k) => setBall(arcPos(bp, stop, .35, easeOut(k)))); // 튀긴 뒤 느려지다 멈춘다
   } else { h = overNet(a, stop, h); await tween(ms * 1.2, (k) => setBall(arcPos(a, stop, h, easeOut(k)))); }
 }
