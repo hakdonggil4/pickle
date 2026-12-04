@@ -873,38 +873,6 @@
     opacity: 0;
   }
 }
-.fl {
-  position: absolute;
-  transform: translate(-50%, -100%);
-  padding: 4px 11px;
-  border-radius: 999px;
-  font-size: 15px;
-  font-weight: 900;
-  white-space: nowrap;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.45);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  animation: floatUp 1.35s var(--ease) forwards;
-}
-@keyframes floatUp {
-  0% {
-    transform: translate(-50%, -60%) scale(0.6);
-    opacity: 0;
-  }
-  18% {
-    transform: translate(-50%, -120%) scale(1.06);
-    opacity: 1;
-  }
-  75% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(-50%, -230%) scale(1);
-    opacity: 0;
-  }
-}
 .tapr {
   position: absolute;
   width: 16px;

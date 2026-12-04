@@ -1,4 +1,4 @@
-import { HK, mk, project, svg } from './court.js';
+import { HK, mk, svg } from './court.js';
 import { $, REDUCE, app, buzz, easeOut, hud, tween } from '../util.js';
 
 const fxG = $('#fx', svg),
@@ -37,17 +37,6 @@ export function footprint(x, z, n) {
       1400,
     );
   }, n * 60);
-}
-export function floatAt(x, z, text, color, cls = '') {
-  const [sx, sy] = project(x, 0, z),
-    e = document.createElement('div');
-  e.className = 'fl ' + cls;
-  e.textContent = text;
-  if (color) e.style.color = color;
-  e.style.left = sx + 'px';
-  e.style.top = sy + 'px';
-  fxl.append(e);
-  setTimeout(() => e.remove(), 1400);
 }
 export function tapRipple(cx, cy) {
   const r = app.getBoundingClientRect(),

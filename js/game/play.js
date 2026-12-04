@@ -35,7 +35,7 @@ import {
   trajEl,
   walk,
 } from './court.js';
-import { burst, confetti, floatAt, footprint, impact, ring, tapRipple } from './effects.js';
+import { burst, confetti, footprint, impact, ring, tapRipple } from './effects.js';
 import {
   addHit,
   dockQ,
@@ -68,7 +68,6 @@ import {
   isPop,
   overNet,
   popTo,
-  shortText,
   shotOf,
   shotPts,
   validShot,
@@ -601,7 +600,6 @@ async function doShot(dec, i) {
   const to = pop ? popTo(aim, CR.hits) : aim,
     f = flight(dec, to, p, c, pop, tags, atp);
   await myFly(to, pop ? { ...f, y: to.y } : f);
-  floatAt(to.x, to.z, atp ? 'ATP!' : tags.length || dec.kind !== 'serve' ? shortText(tags) : '서브 인!');
   if (atp) await toast('ATP!', '네트 기둥을 돌아 꽂았어요', 1000, 'good big');
   await wait(500);
 }
@@ -633,21 +631,6 @@ async function doHands(dec) {
   const to = pop ? popTo(aim, CR.hits) : aim,
     f = flight(dec, to, p, c, pop);
   await myFly(to, pop ? { ...f, y: to.y } : f);
-  floatAt(
-    to.x,
-    to.z,
-    pop
-      ? '공이 떴어요'
-      : block
-        ? c
-          ? '깎아서 막았어요'
-          : '낮게 막았어요'
-        : body
-          ? '몸쪽 맞받기!'
-          : c
-            ? '깎아 맞받기!'
-            : '맞받아쳤어요!',
-  );
   await wait(250);
 }
 
@@ -702,7 +685,6 @@ async function doMove() {
   for (let s = 1; s <= 6; s++)
     footprint(x0 + ((p.x - x0) * s) / 6 + (s % 2 ? 0.08 : -0.08), z0 + ((p.z - z0) * s) / 6, s);
   buzz(10);
-  floatAt(p.x, p.z, d < 2.6 ? '앞으로!' : d <= 4.5 ? '중간' : '뒤에서');
 
   const mate = PL.mate;
   await Promise.all([

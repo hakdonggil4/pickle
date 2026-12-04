@@ -117,18 +117,3 @@ export function classify(x, z, body, dec, shot, opp) {
     tags[tags.indexOf('deep')] = 'lob';
   return tags;
 }
-const SHORT = [
-  ['pop', '공이 떴어요'],
-  ['lob', '로브!'],
-  ['body', '몸쪽!'],
-  ['feet', '발밑!'],
-  ['gap', '가운데 뚫기!'],
-  ['deepCenter', '깊게 가운데'],
-  ['backhand', '백핸드 구석!'],
-  ['shortAngle', '짧은 각도!'],
-  ['line', '라인에 붙였어요!'],
-  ['kitchen', '키친에 툭'],
-  ['deep', '깊게!'],
-  ['transition', '중간으로'],
-];
-export const shortText = (tags) => (SHORT.find(([t]) => tags.includes(t)) || [, '넘어갔어요'])[1];
